@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "react-hot-toast";
 import { PwaRegister } from "@/components/pwa-register";
+import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -29,7 +30,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#090f1a",
+  themeColor: "#0b1220",
 };
 
 export default function RootLayout({
@@ -38,34 +39,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <body className="min-h-screen bg-background text-foreground antialiased">
-        <PwaRegister />
-        {children}
-        <Toaster
-          position="top-right"
-          toastOptions={{
-            style: {
-              background: "hsl(220 39% 8%)",
-              color: "hsl(210 25% 93%)",
-              border: "1px solid hsl(219 25% 15%)",
-              fontSize: "0.875rem",
-              borderRadius: "12px",
-            },
-            success: {
-              iconTheme: {
-                primary: "hsl(153 68% 46%)",
-                secondary: "hsl(220 39% 8%)",
+        <ThemeProvider>
+          <PwaRegister />
+          {children}
+          <Toaster
+            position="top-right"
+            toastOptions={{
+              style: {
+                background: "hsl(var(--card))",
+                color: "hsl(var(--foreground))",
+                border: "1px solid hsl(var(--border))",
+                fontSize: "0.875rem",
+                borderRadius: "12px",
               },
-            },
-            error: {
-              iconTheme: {
-                primary: "hsl(0 75% 59%)",
-                secondary: "hsl(220 39% 8%)",
-              },
-            },
-          }}
-        />
+            }}
+          />
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -1,13 +1,11 @@
-﻿import {
+import {
   Activity,
+  ArrowUpRight,
   BarChart3,
   DollarSign,
   TrendingUp,
-  ArrowUpRight,
-  Layers3,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { PerformanceInsights } from "@/components/dashboard/performance-insights";
 import { EquityChart } from "@/components/dashboard/equity-chart";
@@ -38,106 +36,35 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-7">
-      {/* Page heading */}
-      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="mb-2 flex items-center gap-2">
-            <span className="section-eyebrow">Overview</span>
-          </div>
-
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            <span className="text-gradient">Overview</span>
-          </h1>
-
-
-        </div>
-
-
+      <section className="flex flex-col gap-2">
+        <span className="section-eyebrow">Trading intelligence</span>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <span className="text-gradient">Market Overview</span>
+        </h1>
+        <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          Market context and institutional positioning first. Your personal trading performance follows below.
+        </p>
       </section>
 
-      {/* Performance metrics */}
+      {/* Market brief and institutional intelligence lead the workspace */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-200">
-            Performance
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <StatsCard
-            title="Total Trades"
-            value={String(stats?.total ?? 0)}
-            icon={Activity}
-          />
-          <StatsCard
-            title="Win Rate"
-            value={`${(stats?.winRate ?? 0).toFixed(1)}%`}
-            icon={BarChart3}
-            tone={(stats?.winRate ?? 0) >= 50 ? "success" : "warning"}
-          />
-          <StatsCard
-            title="Total P&L"
-            value={`$${(stats?.totalPnl ?? 0).toFixed(2)}`}
-            icon={DollarSign}
-            tone={(stats?.totalPnl ?? 0) >= 0 ? "success" : "danger"}
-          />
-          <StatsCard
-            title="Average R:R"
-            value={`${(stats?.avgRR ?? 0).toFixed(2)}:1`}
-            icon={TrendingUp}
-          />
-        </div>
-      </section>
-
-      {/* Performance intelligence */}
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-200">
-          Performance Insights
-        </h2>
-        {stats && (
-          <PerformanceInsights
-            stats={stats}
-            monthly={data?.monthly ?? []}
-          />
-        )}
-      </section>
-
-      {/* Equity curve */}
-      <section className="dashboard-panel overflow-hidden">
-        <div className="flex flex-col gap-2 border-b border-white/[0.06] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
-            <h2 className="text-sm font-semibold text-slate-100">
-              Equity Curve
-            </h2>
+            <p className="section-eyebrow">Daily intelligence</p>
+            <h2 className="mt-1 text-base font-semibold text-foreground">Market Brief</h2>
           </div>
+          <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
         </div>
-        <div className="p-3 sm:p-5">
-          <WidgetErrorBoundary label="Equity Curve">
-            <EquityChart data={data?.equity ?? []} />
-          </WidgetErrorBoundary>
-        </div>
-      </section>
-
-      {/* Market brief */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-200">
-            Market Brief
-          </h2>
-          <ArrowUpRight className="h-4 w-4 text-slate-500" />
-        </div>
-
         <WidgetErrorBoundary label="Market Brief">
           <MarketBriefWidget />
         </WidgetErrorBoundary>
       </section>
 
-      {/* Institutional intelligence */}
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-200">
-          Institutional Data
-        </h2>
-
+        <div>
+          <p className="section-eyebrow">Macro, positioning and catalysts</p>
+          <h2 className="mt-1 text-base font-semibold text-foreground">Institutional Data</h2>
+        </div>
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
           <div className="space-y-4 xl:col-span-2">
             <WidgetErrorBoundary label="Institutional Positioning">
@@ -147,7 +74,6 @@ export default async function DashboardPage() {
               <MacroRegimeStrip />
             </WidgetErrorBoundary>
           </div>
-
           <div className="space-y-4">
             <WidgetErrorBoundary label="Economic Calendar">
               <EconomicCalendarWidget />
@@ -162,13 +88,9 @@ export default async function DashboardPage() {
         </div>
       </section>
 
-      {/* Sentiment */}
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-200">
-          Sentiment
-        </h2>
-
-        <Card className="overflow-hidden border-white/[0.07] bg-[#101827]/90">
+        <h2 className="text-sm font-semibold text-foreground">Sentiment</h2>
+        <Card className="overflow-hidden border-border bg-card">
           <CardContent className="p-4 sm:p-5">
             <WidgetErrorBoundary label="Market Sentiment">
               <SentimentWidget />
@@ -177,31 +99,53 @@ export default async function DashboardPage() {
         </Card>
       </section>
 
-      {/* SMT signals */}
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-200">
-          SMT Signals
-        </h2>
-
+        <h2 className="text-sm font-semibold text-foreground">SMT Signals</h2>
         <WidgetErrorBoundary label="SMT Signals">
           <SMTSignalFeed />
         </WidgetErrorBoundary>
       </section>
 
-      {/* Recent trades */}
       <section className="dashboard-panel overflow-hidden">
-        <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-4 sm:px-5">
-          <div>
-
-            <h2 className="mt-1 text-sm font-semibold text-slate-100">
-              Recent Trades
-            </h2>
-          </div>
-          <TrendingUp className="h-4 w-4 text-teal-400" />
+        <div className="flex items-center justify-between border-b border-border px-4 py-4 sm:px-5">
+          <h2 className="text-sm font-semibold text-foreground">Recent Trades</h2>
+          <TrendingUp className="h-4 w-4 text-primary" />
         </div>
         <div className="p-3 sm:p-5">
           <WidgetErrorBoundary label="Recent Trades">
             <RecentTrades trades={data?.recentTrades ?? []} />
+          </WidgetErrorBoundary>
+        </div>
+      </section>
+
+      {/* Personal analytics deliberately placed after market intelligence */}
+      <section className="space-y-3 border-t border-border pt-6">
+        <div>
+          <p className="section-eyebrow">Your trading results</p>
+          <h2 className="mt-1 text-base font-semibold text-foreground">Performance Analytics</h2>
+          <p className="mt-1 text-xs text-muted-foreground">Evaluate execution quality and account performance after reviewing the market context.</p>
+        </div>
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <StatsCard title="Total Trades" value={String(stats?.total ?? 0)} icon={Activity} />
+          <StatsCard title="Win Rate" value={`${(stats?.winRate ?? 0).toFixed(1)}%`} icon={BarChart3} tone={(stats?.winRate ?? 0) >= 50 ? "success" : "warning"} />
+          <StatsCard title="Total P&L" value={`$${(stats?.totalPnl ?? 0).toFixed(2)}`} icon={DollarSign} tone={(stats?.totalPnl ?? 0) >= 0 ? "success" : "danger"} />
+          <StatsCard title="Average R:R" value={`${(stats?.avgRR ?? 0).toFixed(2)}:1`} icon={TrendingUp} />
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold text-foreground">Performance Insights</h2>
+        {stats && <PerformanceInsights stats={stats} monthly={data?.monthly ?? []} />}
+      </section>
+
+      <section className="dashboard-panel overflow-hidden">
+        <div className="border-b border-border px-4 py-4 sm:px-5">
+          <h2 className="text-sm font-semibold text-foreground">Equity Curve</h2>
+          <p className="mt-1 text-xs text-muted-foreground">Account equity progression and drawdown profile</p>
+        </div>
+        <div className="p-3 sm:p-5">
+          <WidgetErrorBoundary label="Equity Curve">
+            <EquityChart data={data?.equity ?? []} />
           </WidgetErrorBoundary>
         </div>
       </section>

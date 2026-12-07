@@ -32,12 +32,12 @@ export function StatsCard({
   tone = "default",
 }: StatsCardProps) {
   return (
-    <Card className="group relative h-full overflow-hidden rounded-xl border-white/[0.07] bg-[#101827]/90 transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-400/20 hover:shadow-lg hover:shadow-teal-950/20">
+    <Card className="dashboard-panel group relative h-full overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg">
       <div className="absolute right-0 top-0 h-20 w-20 rounded-full bg-teal-400/[0.035] blur-2xl transition-all group-hover:bg-teal-400/[0.08]" />
 
       <CardContent className="relative flex h-full min-h-[126px] items-start justify-between gap-3 p-4 sm:p-5">
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 sm:text-[11px]">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground sm:text-[11px]">
             {title}
           </p>
           <p
@@ -49,7 +49,7 @@ export function StatsCard({
             {value}
           </p>
           {description && (
-            <p className="mt-2 max-w-[190px] text-[11px] leading-relaxed text-slate-500">
+            <p className="mt-2 max-w-[190px] text-[11px] leading-relaxed text-muted-foreground">
               {description}
             </p>
           )}

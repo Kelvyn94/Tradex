@@ -64,7 +64,7 @@ export default async function AnalyticsPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {statCards.map((stat) => (
-          <Card key={stat.title}>
+          <Card key={stat.title} className="dashboard-panel">
             <CardContent className="flex items-start justify-between p-5">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
