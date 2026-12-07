@@ -1,38 +1,38 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 222 47% 6%;
-    --foreground: 210 20% 92%;
+    --background: 222 47% 5%;
+    --foreground: 210 25% 93%;
 
-    --card: 222 40% 9%;
-    --card-foreground: 210 20% 92%;
+    --card: 220 39% 8%;
+    --card-foreground: 210 25% 93%;
 
-    --primary: 190 95% 50%;
-    --primary-foreground: 222 47% 6%;
+    --primary: 173 82% 45%;
+    --primary-foreground: 222 47% 5%;
 
-    --secondary: 217 25% 16%;
-    --secondary-foreground: 210 20% 92%;
+    --secondary: 219 28% 13%;
+    --secondary-foreground: 210 25% 93%;
 
-    --muted: 217 25% 13%;
-    --muted-foreground: 215 15% 58%;
+    --muted: 219 28% 11%;
+    --muted-foreground: 218 13% 59%;
 
-    --accent: 217 25% 16%;
-    --accent-foreground: 210 20% 92%;
+    --accent: 219 28% 15%;
+    --accent-foreground: 210 25% 93%;
 
-    --destructive: 350 89% 60%;
-    --destructive-foreground: 210 20% 98%;
+    --destructive: 0 75% 59%;
+    --destructive-foreground: 210 25% 98%;
 
-    --success: 152 100% 45%;
-    --warning: 45 100% 63%;
+    --success: 153 68% 46%;
+    --warning: 39 94% 61%;
 
-    --border: 217 25% 17%;
-    --input: 217 25% 17%;
-    --ring: 190 95% 50%;
+    --border: 219 25% 15%;
+    --input: 219 25% 15%;
+    --ring: 173 82% 45%;
 
-    --radius: 0.5rem;
+    --radius: 0.8rem;
 
     --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -43,31 +43,67 @@
   * {
     @apply border-border;
   }
+
   html {
     color-scheme: dark;
+    scroll-behavior: smooth;
   }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
     font-feature-settings: "cv11", "ss01";
+    background-image:
+      radial-gradient(ellipse at 50% -20%, rgba(20, 184, 166, 0.09), transparent 48%),
+      linear-gradient(180deg, #080e19 0%, #080d17 45%, #070b13 100%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    color: #061312;
+    background: rgba(45, 212, 191, 0.75);
+  }
+}
+
+@layer components {
+  .dashboard-panel {
+    @apply rounded-xl border border-border bg-card shadow-sm;
+    background-image: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.025),
+      transparent 55%
+    );
+  }
+
+  .section-eyebrow {
+    @apply text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground;
+  }
+
+  .subtle-divider {
+    border-color: rgba(148, 163, 184, 0.10);
   }
 }
 
 @layer utilities {
-  /* Tabular, non-jumping numerals for prices/P&L/volume — digits occupy
-     fixed width so live ticks update in place instead of reflowing text. */
   .tabular-price {
-    @apply font-mono tracking-tighter tabular-nums;
+    @apply font-mono tracking-tight tabular-nums;
   }
 
   .scrollbar-thin::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
+
   .scrollbar-thin::-webkit-scrollbar-track {
     background: transparent;
   }
+
   .scrollbar-thin::-webkit-scrollbar-thumb {
     background: hsl(var(--border));
     border-radius: 9999px;
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(110deg, #5eead4, #22d3ee);
   }
 }

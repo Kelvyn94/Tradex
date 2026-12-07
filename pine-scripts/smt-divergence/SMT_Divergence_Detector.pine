@@ -1,0 +1,482 @@
+// ============================================================================
+//  SMT DIVERGENCE DETECTOR [ICT] — INSTITUTIONAL EDITION
+// ============================================================================
+//  Author:      Quantitative Systems Architecture
+//  Version:     1.0.0
+//  Pine:        v6
+//
+//  PURPOSE
+//  -------
+//  Detects ICT-style Smart Money Technique (SMT) divergence between a
+//  primary instrument (e.g. XAUUSD) and a correlated secondary instrument
+//  (e.g. XAGUSD, XAUEUR, XAUGBP) on a configurable analysis timeframe.
+//
+//  A Bearish SMT forms when the primary market prints a Higher High while
+//  the secondary (correlated) market fails to confirm — it prints an equal
+//  or lower high. A Bullish SMT is the mirror case on swing lows.
+//
+//  ARCHITECTURE (see README.md for full documentation & flowchart)
+//  -----------------------------------------------------------------
+//   1. INPUTS                    — user configuration surface
+//   2. TYPE DEFINITIONS          — Bar, SwingPoint, PendingSMT records
+//   3. GLOBAL STATE              — rolling buffers & swing histories
+//   4. UTILITY FUNCTIONS         — small, pure, reusable helpers
+//   5. DATA ACQUISITION          — synchronized multi-symbol data via
+//                                  request.security (pivot computed in the
+//                                  remote context to guarantee correctness)
+//   6. BUFFER MAINTENANCE        — rolling OHLC history per market
+//   7. SWING DETECTION & STORE   — confirmed, non-repainting pivot storage
+//   8. CROSS-MARKET MATCHING     — time-aligning primary/secondary swings
+//   9. VALIDATION FILTERS        — displacement / ATR / time / trend /
+//                                  session / liquidity sweep
+//  10. STRUCTURE CONFIRMATION    — displacement candle & BOS confirmation
+//                                  (deferred via a pending-signal queue)
+//  11. SIGNAL ENGINE             — bearish / bullish SMT detection core
+//  12. VISUALIZATION             — swing markers, connector lines, labels
+//  13. DASHBOARD                 — on-chart diagnostics & status panel
+//  14. ALERTS                    — alertcondition() + dynamic alert()
+// ============================================================================
+
+//@version=6
+indicator("SMT Divergence Detector [ICT] — Institutional Edition", shorttitle = "SMT Divergence", overlay = true, max_lines_count = 300, max_labels_count = 300, max_boxes_count = 50)
+
+// ============================================================================
+// 1. INPUTS
+// ============================================================================
+
+g_markets    = "Correlated Markets"
+g_swing      = "Swing Detection Engine"
+g_filters    = "Validation Filters"
+g_confirm    = "Liquidity & Structure Confirmation"
+g_viz        = "Visualization"
+g_alerts     = "Alerts"
+
+primarySymbol   = input.symbol(defval = "", title = "Primary Symbol (Base Asset)", group = g_markets, tooltip = "Leave blank to use the current chart symbol, e.g. OANDA:XAUUSD")
+secondarySymbol = input.symbol(defval = "OANDA:XAGUSD",    title = "Secondary Symbol (Correlated Asset)", group = g_markets, tooltip = "Examples: OANDA:XAGUSD, OANDA:XAUEUR, OANDA:XAUGBP")
+smtTimeframe    = input.timeframe(defval = "30", title = "SMT Analysis Timeframe", group = g_markets, tooltip = "All swing/SMT logic runs on this timeframe regardless of the chart's timeframe. View the chart at this resolution or lower to avoid missed intrabar pivots (see README).")
+
+swingLen           = input.int(5,  "Swing Length (Left/Right Bars)", minval = 1, maxval = 50, group = g_swing)
+maxSwingHistory     = input.int(20, "Max Swings Stored (per market/type)", minval = 4, maxval = 50, group = g_swing)
+minSwingSeparation  = input.int(1,  "Min Bars Between Consecutive Swings", minval = 0, maxval = 20, group = g_swing, tooltip = "Discards insignificant micro-swings that form too close together in time.")
+
+useMinDisplacement   = input.bool(true,  "Enable Min Price Displacement Filter", group = g_filters)
+minDisplacementTicks = input.float(50,   "Min Displacement (ticks)", minval = 0, group = g_filters)
+useATRFilter         = input.bool(true,  "Enable Min ATR Movement Filter", group = g_filters)
+atrLength            = input.int(14,     "ATR Length", minval = 1, group = g_filters)
+atrMultiplierMin     = input.float(0.25, "Min Swing Move (x ATR)", minval = 0, step = 0.05, group = g_filters)
+useMaxTimeDiff       = input.bool(true,  "Enable Max Time Difference Filter", group = g_filters)
+maxTimeDiffBars      = input.int(3,      "Max Bars Between Matched Swings", minval = 0, maxval = 30, group = g_filters)
+useTrendFilter        = input.bool(false, "Enable Trend Filter", group = g_filters)
+trendEmaLen           = input.int(200,    "Trend EMA Length", minval = 1, group = g_filters)
+trendMode             = input.string("Counter-Trend Only", "Trend Filter Mode", options = ["Counter-Trend Only", "With-Trend Only", "Any"], group = g_filters)
+useSessionFilter       = input.bool(false, "Enable Session Filter", group = g_filters)
+sessionWindow          = input.session("0000-2359", "Session Window (Exchange Time)", group = g_filters)
+
+useLiquiditySweep    = input.bool(true,  "Require Liquidity Sweep Wick", group = g_confirm, tooltip = "Requires the pivot candle to show a rejection wick, evidencing a genuine stop-run rather than a marginal new extreme.")
+wickRatioMin         = input.float(0.33, "Min Sweep Wick Ratio", minval = 0, maxval = 1, step = 0.05, group = g_confirm)
+useDisplacementConfirm = input.bool(false, "Require Displacement Candle After Swing", group = g_confirm)
+dispConfirmAtrMult     = input.float(1.0,  "Displacement Candle Min Body (x ATR)", minval = 0, step = 0.1, group = g_confirm)
+dispConfirmLookahead   = input.int(5,      "Displacement Lookahead (bars)", minval = 1, maxval = 20, group = g_confirm)
+useMSConfirm            = input.bool(false, "Require Market Structure Break (BOS)", group = g_confirm)
+msLookahead              = input.int(10,     "BOS Lookahead (bars)", minval = 1, maxval = 30, group = g_confirm)
+
+showSwingMarkers  = input.bool(true,  "Show Swing Markers", group = g_viz)
+showSMTLines      = input.bool(true,  "Show Primary Connector Line", group = g_viz)
+showSecondaryLine = input.bool(false, "Show Secondary Line (Reference Only)", group = g_viz, tooltip = "The secondary market's price lives on a different scale than the primary chart. Enable only for reference; visual alignment is not guaranteed.")
+showSMTLabels     = input.bool(true,  "Show SMT Labels", group = g_viz)
+showDashboard     = input.bool(true,  "Show Dashboard", group = g_viz)
+dashboardPosition = input.string("Top Right", "Dashboard Position", options = ["Top Right", "Top Left", "Bottom Right", "Bottom Left"], group = g_viz)
+bullColor  = input.color(color.new(color.teal, 0), "Bullish SMT Color", group = g_viz)
+bearColor  = input.color(color.new(color.red, 0),  "Bearish SMT Color", group = g_viz)
+swingColor = input.color(color.new(color.gray, 40), "Swing Marker Color", group = g_viz)
+
+alertOnBullish = input.bool(true, "Alert on Bullish SMT", group = g_alerts)
+alertOnBearish = input.bool(true, "Alert on Bearish SMT", group = g_alerts)
+
+// ============================================================================
+// 2. TYPE DEFINITIONS
+// ============================================================================
+
+// A single confirmed OHLC bar on a market's analysis timeframe.
+// Used to build rolling history buffers for displacement/BOS lookaheads.
+type Bar
+    int   t
+    float o
+    float h
+    float l
+    float c
+
+// A confirmed (non-repainting) swing pivot on a market's analysis timeframe.
+type SwingPoint
+    float price
+    int   t
+    bool  isHigh
+
+// A candidate SMT signal awaiting structure/displacement confirmation
+// before it is drawn and alerted on. See Section 10.
+type PendingSMT
+    bool  isBearish
+    float price1
+    float price2
+    int   time1
+    int   time2
+    float secPrice1
+    float secPrice2
+    int   secTime1
+    int   secTime2
+    int   pivotTime
+    int   deadline
+
+// ============================================================================
+// 3. GLOBAL STATE
+// ============================================================================
+
+var array<Bar> primBuf = array.new<Bar>()
+var array<Bar> secBuf  = array.new<Bar>()
+
+var array<SwingPoint> primHighs = array.new<SwingPoint>()
+var array<SwingPoint> primLows  = array.new<SwingPoint>()
+var array<SwingPoint> secHighs  = array.new<SwingPoint>()
+var array<SwingPoint> secLows   = array.new<SwingPoint>()
+
+var array<PendingSMT> pending = array.new<PendingSMT>()
+
+var string lastSignalType = "None"
+var int    lastSignalTime = na
+
+const int MAX_BUF_SIZE  = 100
+const int MAX_SCAN_DEPTH = 15
+const int MAX_PENDING    = 8
+
+// ============================================================================
+// 4. UTILITY FUNCTIONS
+// ============================================================================
+
+// Maps the user-facing dashboard position string to a table.position constant.
+f_tablePos(string p) =>
+    switch p
+        "Top Right"    => position.top_right
+        "Top Left"     => position.top_left
+        "Bottom Right" => position.bottom_right
+        "Bottom Left"  => position.bottom_left
+        => position.top_right
+
+// Pushes a bar into a rolling OHLC buffer and trims it to MAX_BUF_SIZE.
+f_pushBar(array<Bar> buf, int t, float o, float h, float l, float c) =>
+    array.push(buf, Bar.new(t, o, h, l, c))
+    if array.size(buf) > MAX_BUF_SIZE
+        array.shift(buf)
+
+// Pushes a swing into a history array, enforcing minSwingSeparation and
+// trimming to maxSwingHistory. Returns true if the swing was stored.
+f_pushSwing(array<SwingPoint> arr, float price, int t, bool isHigh, int tfMs) =>
+    bool okSep = array.size(arr) == 0 or math.round((t - array.get(arr, array.size(arr) - 1).t) / tfMs) >= minSwingSeparation
+    if okSep
+        array.push(arr, SwingPoint.new(price, t, isHigh))
+        if array.size(arr) > maxSwingHistory
+            array.shift(arr)
+    okSep
+
+// Finds the swing in `arr` whose time is closest to `targetTime`, scanning
+// backward from the most recent entry and bounded to MAX_SCAN_DEPTH for
+// performance. Returns [price, time, found].
+f_matchSwing(array<SwingPoint> arr, int targetTime, int maxDiffBars, int tfMs) =>
+    float outPrice = na
+    int   outTime  = na
+    bool  found    = false
+    int   i        = array.size(arr) - 1
+    int   scanned  = 0
+    while i >= 0 and scanned < MAX_SCAN_DEPTH and not found
+        SwingPoint sp = array.get(arr, i)
+        int diffBars = int(math.round(math.abs(sp.t - targetTime) / tfMs))
+        if diffBars <= maxDiffBars
+            outPrice := sp.price
+            outTime  := sp.t
+            found    := true
+        i -= 1
+        scanned += 1
+    [outPrice, outTime, found]
+
+// Locates the index, within a chronologically-ordered Bar buffer, of the
+// most recent bar at-or-before `pivotTime`, scanning backward from the end
+// and bounded to MAX_SCAN_DEPTH. Returns -1 if none is found in that window.
+// This is the anchor point that lets displacement/BOS confirmation scan
+// forward from the pivot rather than backward from "now" — anchoring the
+// scan to "now" would, once enough bars have passed, only examine the most
+// recent N bars and silently miss a confirmation that occurred immediately
+// after the pivot.
+f_findPivotIndex(array<Bar> buf, int pivotTime) =>
+    int idx = -1
+    int k = array.size(buf) - 1
+    int scanned = 0
+    while k >= 0 and idx == -1 and scanned < MAX_SCAN_DEPTH
+        Bar b = array.get(buf, k)
+        if b.t <= pivotTime
+            idx := k
+        k -= 1
+        scanned += 1
+    idx
+
+// ============================================================================
+// 5. DATA ACQUISITION
+// ============================================================================
+// Pivots and OHLC are computed *inside* the request.security() expression so
+// they are evaluated in the target symbol's true bar context rather than
+// re-derived from chart bars. This is what makes swing detection accurate
+// and non-repainting regardless of the chart's own timeframe.
+
+[pHighPrice, pHighTime, pLowPrice, pLowTime, pivO, pivH, pivL, pivC, srcO, srcH, srcL, srcC, srcT, srcATR, srcEMA, primMintick] = request.security(primarySymbol, smtTimeframe,
+     [ta.pivothigh(high, swingLen, swingLen), time[swingLen],
+      ta.pivotlow(low, swingLen, swingLen),   time[swingLen],
+      open[swingLen], high[swingLen], low[swingLen], close[swingLen],
+      open, high, low, close, time,
+      ta.atr(atrLength), ta.ema(close, trendEmaLen), syminfo.mintick],
+     gaps = barmerge.gaps_off, lookahead = barmerge.lookahead_off)
+
+[pSHighPrice, pSHighTime, pSLowPrice, pSLowTime, secO, secH, secL, secC, secT] = request.security(secondarySymbol, smtTimeframe,
+     [ta.pivothigh(high, swingLen, swingLen), time[swingLen],
+      ta.pivotlow(low, swingLen, swingLen),   time[swingLen],
+      open, high, low, close, time],
+     gaps = barmerge.gaps_off, lookahead = barmerge.lookahead_off)
+
+int tfMs = timeframe.in_seconds(smtTimeframe) * 1000
+
+bool isNewPrimaryBar = srcT != srcT[1]
+bool isNewSecondaryBar = secT != secT[1]
+
+bool primaryDataOk   = not na(srcC)
+bool secondaryDataOk = not na(secC)
+bool sameSymbolWarning = primarySymbol == secondarySymbol
+bool tfMismatchWarning = timeframe.in_seconds(timeframe.period) > timeframe.in_seconds(smtTimeframe)
+
+// ============================================================================
+// 6. BUFFER MAINTENANCE
+// ============================================================================
+
+if isNewPrimaryBar and primaryDataOk
+    f_pushBar(primBuf, srcT, srcO, srcH, srcL, srcC)
+
+if isNewSecondaryBar and secondaryDataOk
+    f_pushBar(secBuf, secT, secO, secH, secL, secC)
+
+// ============================================================================
+// 7. SWING DETECTION & STORAGE
+// ============================================================================
+
+if isNewPrimaryBar and not na(pHighPrice)
+    f_pushSwing(primHighs, pHighPrice, pHighTime, true, tfMs)
+
+if isNewPrimaryBar and not na(pLowPrice)
+    f_pushSwing(primLows, pLowPrice, pLowTime, false, tfMs)
+
+if isNewSecondaryBar and not na(pSHighPrice)
+    f_pushSwing(secHighs, pSHighPrice, pSHighTime, true, tfMs)
+
+if isNewSecondaryBar and not na(pSLowPrice)
+    f_pushSwing(secLows, pSLowPrice, pSLowTime, false, tfMs)
+
+// ============================================================================
+// 9. VALIDATION FILTERS
+// ============================================================================
+
+f_minDisplacement(float p1, float p2) =>
+    not useMinDisplacement or math.abs(p2 - p1) >= minDisplacementTicks * primMintick
+
+f_atrFilter(float p1, float p2, float atrVal) =>
+    not useATRFilter or (not na(atrVal) and math.abs(p2 - p1) >= atrVal * atrMultiplierMin)
+
+f_timeDiffFilter(int diffBars) =>
+    not useMaxTimeDiff or diffBars <= maxTimeDiffBars
+
+f_trendFilter(bool isBearish, float emaVal, float priceVal) =>
+    bool result = true
+    if useTrendFilter and not na(emaVal)
+        bool aboveEma = priceVal > emaVal
+        bool isWithTrend = isBearish ? not aboveEma : aboveEma
+        result := trendMode == "Any" ? true : trendMode == "With-Trend Only" ? isWithTrend : not isWithTrend
+    result
+
+f_sessionFilter() =>
+    not useSessionFilter or not na(time(timeframe.period, sessionWindow))
+
+f_liquiditySweep(bool isHigh, float o, float h, float l, float c) =>
+    bool result = true
+    if useLiquiditySweep
+        float range_ = h - l
+        if range_ <= 0
+            result := false
+        else
+            float wick = isHigh ? h - math.max(o, c) : math.min(o, c) - l
+            result := (wick / range_) >= wickRatioMin
+    result
+
+// ============================================================================
+// 10. STRUCTURE CONFIRMATION (deferred, scans rolling buffers)
+// ============================================================================
+
+f_displacementConfirm(bool isBearish, int pivotTime, float atrVal) =>
+    bool found = false
+    if not useDisplacementConfirm
+        found := true
+    else
+        int pivotIdx = f_findPivotIndex(primBuf, pivotTime)
+        if pivotIdx >= 0
+            int n = array.size(primBuf)
+            int i = pivotIdx + 1
+            int scanned = 0
+            while i < n and scanned < dispConfirmLookahead and not found
+                Bar b = array.get(primBuf, i)
+                float bodySize = math.abs(b.c - b.o)
+                bool dirOk = isBearish ? b.c < b.o : b.c > b.o
+                if dirOk and not na(atrVal) and bodySize >= atrVal * dispConfirmAtrMult
+                    found := true
+                i += 1
+                scanned += 1
+    found
+
+f_bosConfirm(bool isBearish, int pivotTime) =>
+    bool broke = false
+    if not useMSConfirm
+        broke := true
+    else
+        array<SwingPoint> refArr = isBearish ? primLows : primHighs
+        float level = na
+        int j = array.size(refArr) - 1
+        while j >= 0
+            SwingPoint sp = array.get(refArr, j)
+            if sp.t < pivotTime
+                level := sp.price
+                break
+            j -= 1
+        if not na(level)
+            int pivotIdx = f_findPivotIndex(primBuf, pivotTime)
+            if pivotIdx >= 0
+                int n = array.size(primBuf)
+                int i = pivotIdx + 1
+                int scanned = 0
+                while i < n and scanned < msLookahead and not broke
+                    Bar b = array.get(primBuf, i)
+                    if (isBearish and b.c < level) or (not isBearish and b.c > level)
+                        broke := true
+                    i += 1
+                    scanned += 1
+    broke
+
+// ============================================================================
+// 11. SIGNAL ENGINE
+// ============================================================================
+
+// --- Bearish candidate: primary Higher High vs. secondary failed High -----
+if isNewPrimaryBar and not na(pHighPrice) and array.size(primHighs) >= 2 and primaryDataOk and secondaryDataOk and not sameSymbolWarning
+    SwingPoint h2 = array.get(primHighs, array.size(primHighs) - 1)
+    SwingPoint h1 = array.get(primHighs, array.size(primHighs) - 2)
+    if h2.price > h1.price
+        [secP1, secT1, found1] = f_matchSwing(secHighs, h1.t, maxTimeDiffBars, tfMs)
+        [secP2, secT2, found2] = f_matchSwing(secHighs, h2.t, maxTimeDiffBars, tfMs)
+        if found1 and found2 and secP2 <= secP1
+            int diffBars1 = int(math.round(math.abs(secT1 - h1.t) / tfMs))
+            int diffBars2 = int(math.round(math.abs(secT2 - h2.t) / tfMs))
+            bool ok = f_minDisplacement(h1.price, h2.price) and f_atrFilter(h1.price, h2.price, srcATR) and
+                      f_timeDiffFilter(int(math.max(diffBars1, diffBars2))) and f_trendFilter(true, srcEMA, pivH) and
+                      f_liquiditySweep(true, pivO, pivH, pivL, pivC) and f_sessionFilter()
+            if ok and array.size(pending) < MAX_PENDING
+                int deadline = h2.t + int(math.max(dispConfirmLookahead, msLookahead)) * tfMs
+                array.push(pending, PendingSMT.new(true, h1.price, h2.price, h1.t, h2.t, secP1, secP2, secT1, secT2, h2.t, deadline))
+
+// --- Bullish candidate: primary Lower Low vs. secondary failed Low --------
+if isNewPrimaryBar and not na(pLowPrice) and array.size(primLows) >= 2 and primaryDataOk and secondaryDataOk and not sameSymbolWarning
+    SwingPoint l2 = array.get(primLows, array.size(primLows) - 1)
+    SwingPoint l1 = array.get(primLows, array.size(primLows) - 2)
+    if l2.price < l1.price
+        [secP1, secT1, found1] = f_matchSwing(secLows, l1.t, maxTimeDiffBars, tfMs)
+        [secP2, secT2, found2] = f_matchSwing(secLows, l2.t, maxTimeDiffBars, tfMs)
+        if found1 and found2 and secP2 >= secP1
+            int diffBars1 = int(math.round(math.abs(secT1 - l1.t) / tfMs))
+            int diffBars2 = int(math.round(math.abs(secT2 - l2.t) / tfMs))
+            bool ok = f_minDisplacement(l1.price, l2.price) and f_atrFilter(l1.price, l2.price, srcATR) and
+                      f_timeDiffFilter(int(math.max(diffBars1, diffBars2))) and f_trendFilter(false, srcEMA, pivL) and
+                      f_liquiditySweep(false, pivO, pivH, pivL, pivC) and f_sessionFilter()
+            if ok and array.size(pending) < MAX_PENDING
+                int deadline = l2.t + int(math.max(dispConfirmLookahead, msLookahead)) * tfMs
+                array.push(pending, PendingSMT.new(false, l1.price, l2.price, l1.t, l2.t, secP1, secP2, secT1, secT2, l2.t, deadline))
+
+// --- Process pending queue: fire on confirmation, discard on expiry -------
+// A plain while loop (rather than a for-loop counting down to 0) avoids the
+// edge case where an empty array would make Pine infer an ascending range.
+bool bearishFired = false
+bool bullishFired = false
+
+int idx = array.size(pending) - 1
+while idx >= 0
+    PendingSMT p = array.get(pending, idx)
+    bool dispOk = f_displacementConfirm(p.isBearish, p.pivotTime, srcATR)
+    bool bosOk  = f_bosConfirm(p.isBearish, p.pivotTime)
+    if dispOk and bosOk
+        if showSMTLines
+            line.new(p.time1, p.price1, p.time2, p.price2, xloc = xloc.bar_time, color = p.isBearish ? bearColor : bullColor, width = 2, style = line.style_solid)
+        if showSecondaryLine
+            line.new(p.secTime1, p.secPrice1, p.secTime2, p.secPrice2, xloc = xloc.bar_time, color = color.new(p.isBearish ? bearColor : bullColor, 60), width = 1, style = line.style_dashed)
+        if showSMTLabels
+            label.new(p.time2, p.price2, p.isBearish ? "SMT ▼ Bearish" : "SMT ▲ Bullish", xloc = xloc.bar_time, yloc = p.isBearish ? yloc.abovebar : yloc.belowbar, style = p.isBearish ? label.style_label_down : label.style_label_up, color = p.isBearish ? bearColor : bullColor, textcolor = color.white, size = size.small)
+        string alertMsg = str.format("{0} SMT Divergence\nPrimary: {1}\nSecondary: {2}\nTimeframe: {3}\nSwing Price: {4}\nTime: {5} UTC", p.isBearish ? "Bearish" : "Bullish", primarySymbol, secondarySymbol, smtTimeframe, str.tostring(p.price2), str.format_time(p.time2, "yyyy-MM-dd HH:mm", "UTC"))
+        if p.isBearish and alertOnBearish
+            alert(alertMsg, alert.freq_once_per_bar_close)
+            bearishFired := true
+        if not p.isBearish and alertOnBullish
+            alert(alertMsg, alert.freq_once_per_bar_close)
+            bullishFired := true
+        lastSignalType := p.isBearish ? "Bearish SMT" : "Bullish SMT"
+        lastSignalTime := p.time2
+        array.remove(pending, idx)
+    else if srcT > p.deadline
+        array.remove(pending, idx)
+    idx -= 1
+
+// ============================================================================
+// 12. VISUALIZATION — swing markers
+// ============================================================================
+
+if showSwingMarkers and isNewPrimaryBar and not na(pHighPrice)
+    label.new(pHighTime, pHighPrice, "", xloc = xloc.bar_time, yloc = yloc.price, style = label.style_circle, color = swingColor, size = size.tiny)
+
+if showSwingMarkers and isNewPrimaryBar and not na(pLowPrice)
+    label.new(pLowTime, pLowPrice, "", xloc = xloc.bar_time, yloc = yloc.price, style = label.style_circle, color = swingColor, size = size.tiny)
+
+// ============================================================================
+// 13. DASHBOARD
+// ============================================================================
+
+var table dash = table.new(f_tablePos(dashboardPosition), 2, 8, border_width = 1, border_color = color.new(color.gray, 50), frame_color = color.new(color.gray, 50), frame_width = 1)
+
+if showDashboard and barstate.islast
+    table.cell(dash, 0, 0, "SMT Divergence", text_color = color.white, bgcolor = color.new(color.blue, 20), text_size = size.small)
+    table.cell(dash, 1, 0, smtTimeframe, text_color = color.white, bgcolor = color.new(color.blue, 20), text_size = size.small)
+
+    table.cell(dash, 0, 1, "Primary", text_color = color.gray, text_size = size.small)
+    table.cell(dash, 1, 1, primarySymbol, text_color = color.white, text_size = size.small)
+
+    table.cell(dash, 0, 2, "Secondary", text_color = color.gray, text_size = size.small)
+    table.cell(dash, 1, 2, secondarySymbol, text_color = color.white, text_size = size.small)
+
+    table.cell(dash, 0, 3, "Data Status", text_color = color.gray, text_size = size.small)
+    bool dataOk = primaryDataOk and secondaryDataOk and not sameSymbolWarning
+    table.cell(dash, 1, 3, dataOk ? "OK" : sameSymbolWarning ? "SAME SYMBOL" : "NO DATA", text_color = dataOk ? color.teal : color.red, text_size = size.small)
+
+    table.cell(dash, 0, 4, "Chart TF Check", text_color = color.gray, text_size = size.small)
+    table.cell(dash, 1, 4, tfMismatchWarning ? "WARNING" : "OK", text_color = tfMismatchWarning ? color.orange : color.teal, text_size = size.small)
+
+    table.cell(dash, 0, 5, "Last Signal", text_color = color.gray, text_size = size.small)
+    table.cell(dash, 1, 5, lastSignalType, text_color = lastSignalType == "Bearish SMT" ? bearColor : lastSignalType == "Bullish SMT" ? bullColor : color.gray, text_size = size.small)
+
+    table.cell(dash, 0, 6, "Signal Time", text_color = color.gray, text_size = size.small)
+    table.cell(dash, 1, 6, na(lastSignalTime) ? "—" : str.format_time(lastSignalTime, "yyyy-MM-dd HH:mm", "UTC"), text_color = color.white, text_size = size.small)
+
+    table.cell(dash, 0, 7, "Pending Signals", text_color = color.gray, text_size = size.small)
+    table.cell(dash, 1, 7, str.tostring(array.size(pending)), text_color = color.white, text_size = size.small)
+
+// ============================================================================
+// 14. ALERTS
+// ============================================================================
+
+alertcondition(bearishFired, title = "Bearish SMT Divergence", message = "Bearish SMT divergence detected between primary and secondary market.")
+alertcondition(bullishFired, title = "Bullish SMT Divergence", message = "Bullish SMT divergence detected between primary and secondary market.")
