@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -13,7 +14,6 @@ import {
   PlayCircle,
   Settings,
   X,
-  Activity,
   ChevronRight,
   FileUp,
 } from "lucide-react";
@@ -86,7 +86,9 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         </nav>
         <div className="mt-6 rounded-xl border border-primary/15 bg-gradient-to-br from-primary/10 to-transparent p-3">
           <div className="mb-2 flex items-center gap-2">
-            <Activity className="h-4 w-4 text-primary" />
+            <div className="relative h-9 w-9 shrink-0 overflow-hidden">
+              <Image src="/icon-192.png" alt="Tradex emblem" fill sizes="36px" className="object-contain" />
+            </div>
             <span className="font-mono text-xs font-bold tracking-[0.18em] text-primary">TRADEX</span>
           </div>
           <p className="text-[11px] leading-relaxed text-muted-foreground">Trading intelligence workspace</p>

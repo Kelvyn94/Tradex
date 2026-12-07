@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "tradex-static-";
-const CACHE_NAME = `${CACHE_PREFIX}v1`;
+const CACHE_NAME = `${CACHE_PREFIX}v3`;
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
   OFFLINE_URL,
@@ -7,6 +7,7 @@ const PRECACHE_URLS = [
   "/icon.svg",
   "/icon-192.png",
   "/icon-512.png",
+  "/tradex-logo.png",
 ];
 
 self.addEventListener("install", (event) => {

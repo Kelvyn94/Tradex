@@ -9,7 +9,7 @@
     *{box-sizing:border-box}
     body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#090f1a;color:#e5edf5;font-family:Inter,system-ui,sans-serif}
     main{width:min(100%,440px);padding:32px;border:1px solid rgba(25,198,177,.2);border-radius:20px;background:#0d1b2a;text-align:center}
-    .mark{width:64px;height:64px;margin:0 auto 22px}
+    .mark{display:block;width:220px;max-width:100%;height:auto;margin:0 auto 22px}
     h1{margin:0 0 10px;font-size:22px;letter-spacing:.12em}
     p{margin:0;color:#9aa9b9;line-height:1.65}
     button{margin-top:24px;padding:11px 18px;border:0;border-radius:9px;background:#19c6b1;color:#06201e;font-weight:700;cursor:pointer}
@@ -18,7 +18,7 @@
 </head>
 <body>
   <main>
-    <img class="mark" src="/icon.svg" alt="">
+    <img class="mark" src="/tradex-logo.png" alt="TRADEX bull and candlestick market emblem">
     <h1>TRADEX</h1>
     <p>You are currently offline. Connect to the internet to load your trading workspace and synchronize with your account.</p>
     <button type="button" onclick="location.reload()">Try again</button>

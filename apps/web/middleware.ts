@@ -28,6 +28,7 @@ export async function middleware(request: NextRequest) {
     "/icon-192.png",
     "/icon-512.png",
     "/icon.svg",
+    "/tradex-logo.png",
   ];
 
   // Browsers must be able to fetch installation assets before a user signs in.
@@ -47,8 +48,6 @@ export async function middleware(request: NextRequest) {
     loginUrl.searchParams.set("next", pathname);
     const response = NextResponse.redirect(loginUrl);
     if (token) {
-      // Token was present but invalid/expired — clear it so the browser
-      // doesn't keep resending a dead cookie on every request.
       response.cookies.delete(SESSION_COOKIE);
     }
     return response;
@@ -65,7 +64,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Skip static assets, image optimization, favicon, and the auth API
-  // routes themselves (they must be reachable before a session exists).
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/auth|manifest.webmanifest|sw.js|offline.html|icon-192.png|icon-512.png|icon.svg).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/auth|manifest.webmanifest|sw.js|offline.html|icon-192.png|icon-512.png|icon.svg|tradex-logo.png).*)"],
 };
