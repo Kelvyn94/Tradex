@@ -17,11 +17,11 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
-      { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+      { url: "/tradex-app-icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/tradex-app-icon-512.png", type: "image/png", sizes: "512x512" },
     ],
-    shortcut: ["/icon-192.png"],
-    apple: [{ url: "/icon-192.png", type: "image/png", sizes: "192x192" }],
+    shortcut: ["/tradex-app-icon-192.png"],
+    apple: [{ url: "/tradex-app-icon-192.png", type: "image/png", sizes: "192x192" }],
   },
 };
 
