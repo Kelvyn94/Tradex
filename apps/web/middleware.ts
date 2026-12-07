@@ -20,9 +20,24 @@ const AUTH_PAGES = [
 const REDIRECT_IF_AUTHENTICATED_PAGES = ["/login", "/register"];
 
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const publicPwaAssets = [
+    "/manifest.webmanifest",
+    "/sw.js",
+    "/offline.html",
+    "/icon-192.png",
+    "/icon-512.png",
+    "/icon.svg",
+  ];
+
+  // Browsers must be able to fetch installation assets before a user signs in.
+  // This does not expose account pages or API routes.
+  if (publicPwaAssets.includes(pathname)) {
+    return NextResponse.next();
+  }
+
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const session = await verifySession(token);
-  const { pathname } = request.nextUrl;
   const isAuthPage = AUTH_PAGES.some(
     (page) => pathname === page || pathname.startsWith(`${page}/`),
   );
@@ -52,5 +67,5 @@ export async function middleware(request: NextRequest) {
 export const config = {
   // Skip static assets, image optimization, favicon, and the auth API
   // routes themselves (they must be reachable before a session exists).
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/auth).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/auth|manifest.webmanifest|sw.js|offline.html|icon-192.png|icon-512.png|icon.svg).*)"],
 };

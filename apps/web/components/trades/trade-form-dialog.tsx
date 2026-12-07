@@ -14,6 +14,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import type { Trade, TradeFormInput } from "@/lib/types";
+import { useCurrentUser } from "@/components/layout/current-user-context";
+import { deleteOfflineDraft, getOfflineDrafts, saveOfflineDraft, type OfflineDraft } from "@/lib/offline-trade-drafts";
 
 interface FormState {
   date: string;
@@ -75,16 +77,63 @@ interface TradeFormDialogProps {
 
 export function TradeFormDialog({ open, onOpenChange, trade, onSave }: TradeFormDialogProps) {
   const isEditing = !!trade;
+  const currentUser = useCurrentUser();
   const [form, setForm] = React.useState<FormState>(emptyForm);
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [offlineDrafts, setOfflineDrafts] = React.useState<OfflineDraft<FormState>[]>([]);
+  const [draftMessage, setDraftMessage] = React.useState<string | null>(null);
+  const [selectedDraftId, setSelectedDraftId] = React.useState<string | null>(null);
+
+  const refreshOfflineDrafts = React.useCallback(async () => {
+    if (!currentUser?.id) return;
+    try {
+      setOfflineDrafts(await getOfflineDrafts<FormState>(currentUser.id));
+    } catch (err) {
+      setDraftMessage(err instanceof Error ? err.message : "Could not load local drafts.");
+    }
+  }, [currentUser?.id]);
+
+  async function handleSaveOfflineDraft() {
+    if (!currentUser?.id) {
+      setDraftMessage("Sign in to save a draft on this device.");
+      return;
+    }
+    try {
+      await saveOfflineDraft(currentUser.id, form);
+      await refreshOfflineDrafts();
+      setDraftMessage("Draft saved on this device. It has not been sent to your account.");
+    } catch (err) {
+      setDraftMessage(err instanceof Error ? err.message : "Could not save local draft.");
+    }
+  }
+
+  async function handleDeleteOfflineDraft(id: string) {
+    try {
+      await deleteOfflineDraft(id);
+      await refreshOfflineDrafts();
+      setDraftMessage("Local draft deleted.");
+    } catch (err) {
+      setDraftMessage(err instanceof Error ? err.message : "Could not delete local draft.");
+    }
+  }
 
   React.useEffect(() => {
     if (open) {
       setForm(trade ? fromTrade(trade) : emptyForm());
       setError(null);
+      setDraftMessage(null);
+      setSelectedDraftId(null);
+      if (!trade) void refreshOfflineDrafts();
     }
-  }, [open, trade]);
+  }, [open, trade, refreshOfflineDrafts]);
+
+  function restoreOfflineDraft(draft: OfflineDraft<FormState>) {
+    setForm(draft.payload);
+    setSelectedDraftId(draft.id);
+    setDraftMessage(`Restored local draft from ${new Date(draft.savedAt).toLocaleString()}. It has not been submitted.`);
+    setError(null);
+  }
 
   const preview = React.useMemo<PreviewState | null>(() => {
     const entry = parseFloat(form.entry);
@@ -163,6 +212,14 @@ export function TradeFormDialog({ open, onOpenChange, trade, onSave }: TradeForm
     setSubmitting(true);
     try {
       await onSave(input);
+      if (selectedDraftId) {
+        try {
+          await deleteOfflineDraft(selectedDraftId);
+          await refreshOfflineDrafts();
+        } catch {
+          setDraftMessage("Trade was submitted, but its local draft could not be removed. You can delete it from Saved on this device.");
+        }
+      }
       onOpenChange(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save trade");
@@ -178,7 +235,7 @@ export function TradeFormDialog({ open, onOpenChange, trade, onSave }: TradeForm
           <DialogTitle>{isEditing ? "Edit Trade" : "New Trade Entry"}</DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="p-6 pt-2">
+        <form onSubmit={handleSubmit} className="p-4 pt-2 sm:p-6 sm:pt-2">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="date">Date *</Label>
@@ -304,13 +361,45 @@ export function TradeFormDialog({ open, onOpenChange, trade, onSave }: TradeForm
             </div>
           )}
 
+          {draftMessage && (
+            <p role="status" className="mt-4 rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-sm text-muted-foreground">
+              {draftMessage}
+            </p>
+          )}
+
+          {!isEditing && offlineDrafts.length > 0 && (
+            <div className="mt-4 space-y-2 rounded-lg border border-border p-3">
+              <p className="text-sm font-medium">Saved on this device ({offlineDrafts.length})</p>
+              {offlineDrafts.map((draft) => (
+                <div key={draft.id} className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-muted-foreground">
+                    {draft.payload.instrument || "Untitled"} · {new Date(draft.savedAt).toLocaleString()}
+                  </span>
+                  <div className="flex gap-2">
+                    <Button type="button" size="sm" variant="outline" onClick={() => restoreOfflineDraft(draft)}>
+                      Restore
+                    </Button>
+                    <Button type="button" size="sm" variant="ghost" onClick={() => void handleDeleteOfflineDraft(draft.id)}>
+                      Delete
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
           {error && (
             <p role="alert" className="mt-4 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {error}
             </p>
           )}
 
-          <div className="mt-6 flex gap-3 border-t border-border pt-4">
+          <div className="mt-6 flex flex-wrap gap-3 border-t border-border pt-4">
+            {!isEditing && (
+              <Button type="button" variant="outline" className="flex-1" onClick={() => void handleSaveOfflineDraft()} disabled={submitting}>
+                Save Draft on Device
+              </Button>
+            )}
             <Button type="button" variant="outline" className="flex-1" onClick={() => onOpenChange(false)} disabled={submitting}>
               Cancel
             </Button>

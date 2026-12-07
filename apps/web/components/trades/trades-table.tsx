@@ -139,7 +139,8 @@ export function TradesTable({ initialTrades }: TradesTableProps) {
       </Card>
 
       <Card>
-        <CardContent className="p-0">
+        <CardContent className="overflow-x-auto p-0">
+          <div className="min-w-[900px]">
           <Table>
             <TableHeader>
               <TableRow>
@@ -219,6 +220,7 @@ export function TradesTable({ initialTrades }: TradesTableProps) {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
 

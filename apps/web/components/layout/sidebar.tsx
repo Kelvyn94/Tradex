@@ -43,7 +43,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   return (
     <aside
       className={cn(
-        "fixed left-0 top-[64px] z-40 h-[calc(100vh-64px)] w-[248px] border-r border-white/[0.06] bg-[#090f1a]/95 backdrop-blur-xl transition-transform duration-300 ease-out",
+        "fixed left-0 top-[64px] z-40 h-[calc(100dvh-64px)] w-[248px] overflow-y-auto overscroll-contain border-r border-white/[0.06] bg-[#090f1a]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-transform duration-300 ease-out",
         "lg:sticky lg:top-[64px] lg:translate-x-0",
         open ? "translate-x-0" : "-translate-x-full",
       )}

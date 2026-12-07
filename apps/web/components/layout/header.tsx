@@ -11,6 +11,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import type { User } from "@/lib/types";
+import { InstallAppButton } from "@/components/pwa-install-button";
 
 interface HeaderProps {
   user: User | null;
@@ -66,7 +67,8 @@ export function Header({ user, onToggleSidebar }: HeaderProps) {
         </div>
       </div>
 
-      <div className="flex items-center gap-3 sm:gap-5">
+      <div className="flex items-center gap-2 sm:gap-5">
+        <InstallAppButton />
         <div className="hidden items-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.025] px-3 py-2 text-slate-400 md:flex">
           <Clock className="h-3.5 w-3.5 text-teal-400" />
           <span className="tabular-price text-[11px]">

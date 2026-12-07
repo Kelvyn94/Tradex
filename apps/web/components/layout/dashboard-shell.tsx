@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Header } from "./header";
 import { Sidebar } from "./sidebar";
 import type { User } from "@/lib/types";
+import { CurrentUserProvider } from "./current-user-context";
 
 interface DashboardShellProps {
   user: User | null;
@@ -34,7 +35,8 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
   }, [pathname, isMobile]);
 
   return (
-    <div className="min-h-screen">
+    <CurrentUserProvider user={user}>
+      <div className="min-h-dvh">
       <Header
         user={user}
         sidebarOpen={sidebarOpen}
@@ -53,10 +55,11 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
           />
         )}
 
-        <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-7 xl:px-8">
+        <main className="min-w-0 flex-1 px-3 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-7 xl:px-8">
           <div className="mx-auto w-full max-w-[1800px]">{children}</div>
         </main>
       </div>
-    </div>
+      </div>
+    </CurrentUserProvider>
   );
 }
