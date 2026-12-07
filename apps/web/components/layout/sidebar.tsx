@@ -13,7 +13,6 @@ import {
   Network,
   PlayCircle,
   Settings,
-  X,
   ChevronRight,
   FileUp,
 } from "lucide-react";
@@ -32,43 +31,20 @@ const NAV_ITEMS = [
   { name: "Settings", icon: Settings, href: "/settings" },
 ];
 
-interface SidebarProps {
-  open: boolean;
-  onClose: () => void;
-}
-
-export function Sidebar({ open, onClose }: SidebarProps) {
+export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside
-      className={cn(
-        "fixed left-0 top-16 z-40 h-[calc(100dvh-64px)] w-[248px] overflow-y-auto overscroll-contain border-r border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-transform duration-300 ease-out",
-        "lg:sticky lg:top-16 lg:translate-x-0",
-        open ? "translate-x-0" : "-translate-x-full",
-      )}
-    >
+    <aside className="hidden w-[248px] shrink-0 border-r border-border bg-card/95 backdrop-blur-xl lg:sticky lg:top-16 lg:block lg:h-[calc(100dvh-64px)] lg:overflow-y-auto lg:overscroll-contain">
       <div className="flex h-full flex-col px-3 py-5">
-        <div className="mb-7 flex items-center justify-between px-2 lg:hidden">
-          <span className="section-eyebrow">Navigation</span>
-          <button
-            type="button"
-            aria-label="Close navigation"
-            onClick={onClose}
-            className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
         <div className="mb-3 px-3"><p className="section-eyebrow">Workspace</p></div>
-        <nav className="flex-1 space-y-1">
+        <nav className="flex-1 space-y-1" aria-label="Workspace navigation">
           {NAV_ITEMS.map((item) => {
             const isActive = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => { if (window.innerWidth < 1024) onClose(); }}
                 className={cn(
                   "group relative flex items-center gap-3 overflow-hidden rounded-lg px-3 py-3 text-[13px] font-medium transition-all duration-200",
                   isActive

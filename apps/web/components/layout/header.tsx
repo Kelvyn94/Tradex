@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   Clock,
   LogOut,
-  Menu,
   User as UserIcon,
   ChevronDown,
   Sun,
@@ -18,11 +17,9 @@ import { useTheme } from "@/components/theme-provider";
 
 interface HeaderProps {
   user: User | null;
-  sidebarOpen: boolean;
-  onToggleSidebar: () => void;
 }
 
-export function Header({ user, onToggleSidebar }: HeaderProps) {
+export function Header({ user }: HeaderProps) {
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
   const [time, setTime] = React.useState<Date | null>(null);
@@ -47,15 +44,6 @@ export function Header({ user, onToggleSidebar }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50 flex h-16 w-full items-center justify-between gap-2 border-b border-border bg-background/90 px-2.5 backdrop-blur-2xl sm:px-5 lg:px-6">
       <div className="flex min-w-0 shrink items-center gap-2 sm:gap-3">
-        <button
-          type="button"
-          aria-label="Toggle navigation"
-          onClick={onToggleSidebar}
-          className="shrink-0 rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground lg:hidden"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
-
         <div className="relative h-10 w-10 shrink-0 overflow-hidden sm:h-11 sm:w-11">
           <Image
             src="/icon-192.png"
