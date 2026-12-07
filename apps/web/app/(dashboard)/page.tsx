@@ -11,10 +11,7 @@ import { PerformanceInsights } from "@/components/dashboard/performance-insights
 import { EquityChart } from "@/components/dashboard/equity-chart";
 import { RecentTrades } from "@/components/dashboard/recent-trades";
 import { SentimentWidget } from "@/components/dashboard/sentiment-widget";
-import { COTPositioningStrip } from "@/components/dashboard/cot-positioning-strip";
 import { EconomicCalendarWidget } from "@/components/dashboard/economic-calendar-widget";
-import { CorrelationWidget } from "@/components/dashboard/correlation-widget";
-import { MacroRegimeStrip } from "@/components/dashboard/macro-regime-strip";
 import { SMTSignalFeed } from "@/components/dashboard/smt-signal-feed";
 import { FOMCOutcomeWidget } from "@/components/dashboard/fomc-outcome-widget";
 import { MarketBriefWidget } from "@/components/dashboard/market-brief-widget";
@@ -62,7 +59,7 @@ export default async function DashboardPage() {
               <span className="text-gradient">Market Overview</span>
             </h1>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              A clear view of market conditions, institutional positioning and your trading performance.
+              A clear view of market conditions and your trading performance, with each data feed presented once.
             </p>
           </div>
           <div className="hidden items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1.5 text-[11px] text-muted-foreground sm:flex">
@@ -73,11 +70,7 @@ export default async function DashboardPage() {
       </header>
 
       <section aria-label="Trading performance summary" className="space-y-3">
-        <SectionHeading
-          eyebrow="Your account at a glance"
-          title="Performance Snapshot"
-          description="Core results from the trades recorded in your journal."
-        />
+        <SectionHeading eyebrow="Your account at a glance" title="Performance Snapshot" description="Core results from the trades recorded in your journal." />
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           <StatsCard title="Total Trades" value={String(stats?.total ?? 0)} icon={Activity} description="Recorded journal trades" />
           <StatsCard title="Win Rate" value={`${(stats?.winRate ?? 0).toFixed(1)}%`} icon={BarChart3} tone={(stats?.winRate ?? 0) >= 50 ? "success" : "warning"} description="Winning trade percentage" />
@@ -88,11 +81,7 @@ export default async function DashboardPage() {
 
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <SectionHeading
-            eyebrow="Daily intelligence"
-            title="Market Brief"
-            description="A concise read on the market before reviewing individual signals."
-          />
+          <SectionHeading eyebrow="Daily intelligence" title="Market Brief" description="Macro conditions, COT institutional positioning, cross-asset relationships and upcoming catalysts." />
           <ArrowUpRight className="mb-5 h-4 w-4 shrink-0 text-muted-foreground" />
         </div>
         <WidgetErrorBoundary label="Market Brief">
@@ -101,31 +90,14 @@ export default async function DashboardPage() {
       </section>
 
       <section className="space-y-4">
-        <SectionHeading
-          eyebrow="Macro, positioning and catalysts"
-          title="Institutional Data"
-          description="Positioning, macro conditions, scheduled events and cross-market relationships."
-        />
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-          <div className="space-y-4 xl:col-span-7">
-            <WidgetErrorBoundary label="Institutional Positioning">
-              <COTPositioningStrip />
-            </WidgetErrorBoundary>
-            <WidgetErrorBoundary label="Macro Regime">
-              <MacroRegimeStrip />
-            </WidgetErrorBoundary>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:col-span-5 xl:grid-cols-1">
-            <WidgetErrorBoundary label="Economic Calendar">
-              <EconomicCalendarWidget />
-            </WidgetErrorBoundary>
-            <WidgetErrorBoundary label="FOMC Outcome">
-              <FOMCOutcomeWidget />
-            </WidgetErrorBoundary>
-            <WidgetErrorBoundary label="Correlation">
-              <CorrelationWidget />
-            </WidgetErrorBoundary>
-          </div>
+        <SectionHeading eyebrow="Detailed event information" title="Economic Events & Policy" description="Detailed scheduled events and central-bank decisions; macro, COT and correlation feeds remain consolidated in Market Brief." />
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <WidgetErrorBoundary label="Economic Calendar">
+            <EconomicCalendarWidget />
+          </WidgetErrorBoundary>
+          <WidgetErrorBoundary label="FOMC Outcome">
+            <FOMCOutcomeWidget />
+          </WidgetErrorBoundary>
         </div>
       </section>
 
@@ -149,11 +121,7 @@ export default async function DashboardPage() {
       </section>
 
       <section className="space-y-4 border-t border-border/70 pt-6">
-        <SectionHeading
-          eyebrow="Your trading results"
-          title="Performance Analytics"
-          description="Review consistency, profitability and equity progression using your recorded trading history."
-        />
+        <SectionHeading eyebrow="Your trading results" title="Performance Analytics" description="Review consistency, profitability and equity progression using your recorded trading history." />
         {stats ? (
           <PerformanceInsights stats={stats} monthly={data?.monthly ?? []} />
         ) : (
