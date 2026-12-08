@@ -7,13 +7,63 @@ const axios = require("axios");
 
 class AIService {
   constructor() {
+    this.provider = (process.env.AI_PROVIDER || "groq").toLowerCase();
     this.apiKey = process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY;
     this.baseURL = "https://api.groq.com/openai/v1";
-    this.defaultModel = process.env.GROQ_MODEL || "llama-3.1-8b-instant";
-    this.fastModel = process.env.GROQ_FAST_MODEL || "llama-3.1-8b-instant";
+    this.ollamaBaseURL = (process.env.OLLAMA_BASE_URL || "http://127.0.0.1:11434").replace(/\/+$/, "");
+    this.ollamaModel = process.env.OLLAMA_MODEL || "qwen2.5:1.5b";
+    this.defaultModel = this.provider === "ollama"
+      ? this.ollamaModel
+      : process.env.GROQ_MODEL || "llama-3.1-8b-instant";
+    this.fastModel = this.provider === "ollama"
+      ? this.ollamaModel
+      : process.env.GROQ_FAST_MODEL || "llama-3.1-8b-instant";
 
-    if (!this.apiKey) {
+    if (this.provider === "groq" && !this.apiKey) {
       console.warn("⚠️ No Groq API key found! Please set GROQ_API_KEY in .env");
+    }
+    if (!["groq", "ollama"].includes(this.provider)) {
+      console.warn(`⚠️ Unsupported AI_PROVIDER '${this.provider}', falling back to Groq`);
+      this.provider = "groq";
+    }
+  }
+
+  getProviderInfo() {
+    return {
+      provider: this.provider,
+      model: this.provider === "ollama" ? this.ollamaModel : this.defaultModel,
+      local: this.provider === "ollama",
+    };
+  }
+
+  /** Ollama-compatible local chat endpoint; never used by hosted TRADEX unless explicitly configured. */
+  async _makeOllamaRequest(messages, model, temperature, maxTokens) {
+    try {
+      const response = await axios.post(
+        `${this.ollamaBaseURL}/api/chat`,
+        {
+          model: this.ollamaModel || model,
+          messages,
+          stream: false,
+          options: { temperature, num_predict: maxTokens },
+        },
+        { timeout: 120000 },
+      );
+      return {
+        success: true,
+        content: response.data.message?.content || "",
+        model: response.data.model || this.ollamaModel,
+        usage: {
+          prompt_tokens: response.data.prompt_eval_count,
+          completion_tokens: response.data.eval_count,
+        },
+      };
+    } catch (error) {
+      const detail = error.response?.data?.error || error.message;
+      return {
+        success: false,
+        error: `Local Ollama is unavailable at ${this.ollamaBaseURL}. Start Ollama and ensure model '${this.ollamaModel}' is installed. ${detail}`,
+      };
     }
   }
 
@@ -26,6 +76,10 @@ class AIService {
     temperature = 0.5,
     maxTokens = 500,
   ) {
+    if (this.provider === "ollama") {
+      return this._makeOllamaRequest(messages, model, temperature, maxTokens);
+    }
+
     try {
       const response = await axios.post(
         `${this.baseURL}/chat/completions`,

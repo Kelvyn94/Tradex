@@ -15,6 +15,12 @@ export function ForgotPasswordForm() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) {
+      setError("Enter the email address associated with your account.");
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
@@ -22,23 +28,21 @@ export function ForgotPasswordForm() {
       const response = await fetch("/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: normalizedEmail }),
+        cache: "no-store",
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok || !data.success) {
-        setError(data.error ?? "Something went wrong");
-        setLoading(false);
+        setError(data.error ?? "We couldn't process your request. Please try again.");
         return;
       }
 
-      // The backend always returns the same generic message whether or not
-      // the email is registered — this UI mirrors that on purpose, so a
-      // failed lookup never leaks account existence.
+      // Keep the generic response so account existence is never disclosed.
       setSubmitted(true);
-      setLoading(false);
     } catch {
       setError("Unable to reach the server. Check your connection and try again.");
+    } finally {
       setLoading(false);
     }
   }

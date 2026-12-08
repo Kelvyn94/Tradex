@@ -10,12 +10,12 @@ const aiService = require("../services/ai.service");
 const NotificationService = require("../services/notification.service");
 const auth = require("../middleware/auth");
 
-// Health check for AI routes
+// Health check reports the configured provider without exposing credentials.
 router.get("/health", (req, res) => {
   res.json({
     status: "healthy",
-    service: "Groq AI",
-    model: "llama-3.3-70b-versatile",
+    service: "TRADEX AI",
+    ...aiService.getProviderInfo(),
     timestamp: new Date().toISOString(),
   });
 });
