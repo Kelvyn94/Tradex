@@ -121,7 +121,7 @@ export function ChatView() {
           <h1 className="flex items-center gap-2 text-xl font-bold text-foreground sm:text-2xl">
             <Bot className="h-6 w-6 text-primary" /> AI Trading Assistant
           </h1>
-          <p className="text-sm text-muted-foreground">Powered by Groq AI • Llama 3.3 70B</p>
+          <p className="text-sm text-muted-foreground">Groq AI • GPT-OSS 20B</p>
         </div>
         <div className="flex items-center gap-2">
           <button

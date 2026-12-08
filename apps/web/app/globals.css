@@ -24,7 +24,7 @@
     --input: 216 23% 18%;
     --ring: 173 76% 45%;
     --radius: 0.85rem;
-    --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    --font-sans: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
     --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 

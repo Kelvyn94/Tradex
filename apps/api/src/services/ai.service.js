@@ -1,6 +1,6 @@
 /**
  * AI Service - Groq Integration (Direct HTTP)
- * Uses Groq's Llama 3.3 70B for fast, free AI analysis
+ * Uses Groq-hosted GPT-OSS 20B by default for trading analysis
  */
 
 const axios = require("axios");
@@ -14,10 +14,10 @@ class AIService {
     this.ollamaModel = process.env.OLLAMA_MODEL || "qwen2.5:1.5b";
     this.defaultModel = this.provider === "ollama"
       ? this.ollamaModel
-      : process.env.GROQ_MODEL || "llama-3.1-8b-instant";
+      : process.env.GROQ_MODEL || "openai/gpt-oss-20b";
     this.fastModel = this.provider === "ollama"
       ? this.ollamaModel
-      : process.env.GROQ_FAST_MODEL || "llama-3.1-8b-instant";
+      : process.env.GROQ_FAST_MODEL || "openai/gpt-oss-20b";
 
     if (this.provider === "groq" && !this.apiKey) {
       console.warn("⚠️ No Groq API key found! Please set GROQ_API_KEY in .env");

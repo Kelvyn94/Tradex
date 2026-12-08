@@ -36,7 +36,7 @@ exports.chat = async (req, res) => {
       return res.json({
         success: true,
         response: result.content || result.response,
-        model: result.model || "llama-3.3-70b-versatile",
+        model: result.model || "openai/gpt-oss-20b",
       });
     } else {
       return res.status(500).json({
