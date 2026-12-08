@@ -53,9 +53,11 @@
 
   * { @apply border-border; }
   html { scroll-behavior: smooth; color-scheme: dark; overflow-x: clip; }
-  h1, h2, h3, h4 { text-wrap: balance; }
-  p, li { text-wrap: pretty; }
+  h1, h2, h3, h4 { text-wrap: balance; letter-spacing: -0.025em; line-height: 1.2; }
+  p, li { text-wrap: pretty; line-height: 1.5; }
   button, input, textarea, select { font: inherit; }
+  button, [role="button"] { line-height: 1.25; }
+  label { line-height: 1.35; }
   ::placeholder { color: hsl(var(--muted-foreground) / 0.78); }
   html.light { color-scheme: light; }
   body {
