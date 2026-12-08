@@ -6,6 +6,22 @@ const express = require("express");
 const router = express.Router();
 const dataEngineService = require("../services/dataEngine.service");
 const cacheMiddleware = require("../middleware/cache");
+const auth = require("../middleware/auth");
+
+// Authenticated, uncached market-data health overview (read-only).
+router.get("/quality", auth, async (req, res) => {
+  try {
+    const result = await dataEngineService.getDataQualityOverview();
+    res.set("Cache-Control", "no-store");
+    res.json(result);
+  } catch (error) {
+    const status = error.response?.status || 502;
+    res.status(status).json({
+      success: false,
+      error: error.response?.data?.detail || "Market data quality service is unavailable.",
+    });
+  }
+});
 
 // Get AI Insights (Cache 15 mins)
 router.get("/insights", cacheMiddleware(900), async (req, res) => {

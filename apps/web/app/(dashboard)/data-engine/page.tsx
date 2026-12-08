@@ -4,7 +4,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { FeedOffline } from "@/components/data-engine/feed-offline";
 import { PriceTicker } from "@/components/data-engine/price-ticker";
-import { fetchDataEngine, type Insight, type Signal } from "@/lib/data-engine";
+import { DataQualityPanel } from "@/components/data-engine/data-quality-panel";
+import { fetchDataEngine, type DataQualityOverview, type Insight, type Signal } from "@/lib/data-engine";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Data Engine — TRADEX" };
@@ -16,9 +17,10 @@ const SIGNAL_TONE: Record<Signal["signal_type"], string> = {
 };
 
 export default async function DataEngineDashboardPage() {
-  const [insights, signals] = await Promise.all([
+  const [insights, signals, quality] = await Promise.all([
     fetchDataEngine<Insight[]>("/insights?limit=10"),
     fetchDataEngine<Signal[]>("/signals?limit=5"),
+    fetchDataEngine<DataQualityOverview>("/quality"),
   ]);
 
   return (
@@ -34,6 +36,8 @@ export default async function DataEngineDashboardPage() {
       </div>
 
       <PriceTicker />
+
+      <DataQualityPanel overview={quality} />
 
       <Card>
         <CardContent className="p-3 sm:p-4">

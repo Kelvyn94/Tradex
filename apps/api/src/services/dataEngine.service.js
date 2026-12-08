@@ -81,6 +81,12 @@ class DataEngineService {
     return response.data;
   }
 
+  // Read-only market data quality and freshness overview
+  async getDataQualityOverview() {
+    const response = await this.client.get("/api/v1/data/quality/overview");
+    return response.data;
+  }
+
   // Get latest price
   async getLatestPrice(asset) {
     const response = await this.client.get(`/api/v1/data/latest/${asset}`);
