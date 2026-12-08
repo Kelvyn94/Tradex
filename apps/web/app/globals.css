@@ -82,6 +82,9 @@
 @layer components {
   .tradex-chrome-header { background: linear-gradient(105deg, rgba(22,49,79,.97), rgba(25,57,88,.95) 58%, rgba(20,45,72,.97)); border-bottom-color: rgba(214,173,90,.24); box-shadow: 0 1px 0 rgba(214,173,90,.08), 0 8px 24px rgba(0,0,0,.12); }
   .tradex-chrome-sidebar { background: linear-gradient(180deg, rgba(23,48,76,.94), rgba(17,39,64,.96)); border-right-color: rgba(214,173,90,.18); }
+  .tradex-mobile-nav { background: linear-gradient(105deg, rgba(19,42,68,.98), rgba(15,34,56,.98)); border-top-color: rgba(214,173,90,.28); }
+  .tradex-mobile-nav a[aria-current="page"] { color: #e7c47e; }
+  .tradex-mobile-nav a[aria-current="page"] svg { color: #e7c47e; }
   .dashboard-panel {
     @apply min-w-0 rounded-2xl border border-border/90 bg-card;
     background-image: linear-gradient(145deg, rgba(93, 145, 196, 0.105), rgba(37, 99, 235, 0.035) 42%, transparent 72%);
@@ -125,6 +128,9 @@ html.light [class*="bg-[#0b1220]"] { background-color: hsl(var(--card)) !importa
 html.light [class*="border-white/"] { border-color: hsl(var(--border) / 0.9) !important; }
 html.light .tradex-chrome-header { background: linear-gradient(105deg, rgba(215,226,239,.99), rgba(205,220,236,.99)); border-bottom-color: rgba(160,119,40,.28); box-shadow: 0 1px 0 rgba(255,255,255,.65), 0 6px 20px rgba(25,35,48,.06); }
 html.light .tradex-chrome-sidebar { background: linear-gradient(180deg, rgba(212,225,240,.99), rgba(201,217,235,.99)); border-right-color: rgba(160,119,40,.24); }
+html.light .tradex-mobile-nav { background: linear-gradient(105deg, rgba(207,221,237,.99), rgba(197,214,233,.99)); border-top-color: rgba(160,119,40,.36); box-shadow: 0 -8px 24px rgba(25,35,48,.10); }
+html.light .tradex-mobile-nav a[aria-current="page"],
+html.light .tradex-mobile-nav a[aria-current="page"] svg { color: #94620d !important; }
 html.light { scrollbar-color: rgba(89, 119, 151, .55) rgba(190, 207, 225, .35); }
 html.light * { scrollbar-color: rgba(89, 119, 151, .55) transparent; }
 html.light *::-webkit-scrollbar-thumb { background: linear-gradient(180deg, rgba(107, 139, 173, .62), rgba(75, 111, 148, .68)); border: 2px solid transparent; border-radius: 9999px; background-clip: padding-box; }
