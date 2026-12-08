@@ -1,5 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { fetchDataEngine } from "@/lib/data-engine";
+import { MarketAssetIcon } from "@/components/data-engine/market-asset-icon";
 
 interface LatestCandle {
   close: number;
@@ -24,7 +25,7 @@ export async function PriceTicker() {
             const close = prices[i]?.close;
             return (
               <div key={asset} className="rounded-lg border border-border p-3 text-center">
-                <p className="mb-1 text-xs font-bold text-foreground">{asset}</p>
+                <div className="mb-1 flex items-center justify-center gap-1.5"><MarketAssetIcon asset={asset} /><p className="text-xs font-bold text-foreground">{asset}</p></div>
                 <p className="tabular-price text-sm font-semibold text-foreground">
                   {typeof close === "number" ? close.toFixed(4) : "..."}
                 </p>

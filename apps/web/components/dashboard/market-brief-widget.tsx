@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { clientApi } from "@/lib/client-api";
 import { cn } from "@/lib/utils";
+import { MarketAssetIcon } from "@/components/data-engine/market-asset-icon";
 
 type Period = "daily" | "weekly";
 type SectionKey = "macro" | "cot" | "correlation" | "calendar";
@@ -136,7 +137,7 @@ function CotPanel({ data }: { data: COTPosition[] | null }) {
         const comm = p.commercial?.net ?? 0;
         const spec = p.nonCommercial?.net ?? 0;
         return <div key={p.asset} className="space-y-2 rounded-md border border-border/70 p-2">
-          <p className="text-xs font-semibold text-foreground">{ASSET_LABELS[p.asset] ?? p.asset}</p>
+          <div className="flex items-center gap-2"><MarketAssetIcon asset={p.asset} /><p className="text-xs font-semibold text-foreground">{ASSET_LABELS[p.asset] ?? p.asset}</p><span className="text-[10px] text-muted-foreground">{p.asset}</span></div>
           <div className="grid grid-cols-2 gap-2">
             <CotRing value={comm} max={max} />
             <CotRing value={spec} max={max} />
@@ -220,11 +221,15 @@ export function MarketBriefWidget() {
         <div><p className="text-[10px] uppercase tracking-wide text-muted-foreground">Feed coverage</p><p className="text-sm font-semibold text-foreground">{availableCount}/4 feeds</p></div>
         <div className="h-1.5 w-28 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${availableCount / 4 * 100}%` }} /></div>
       </div>
-      <div className="grid min-w-0 grid-cols-1 items-start gap-3 lg:grid-cols-2">
-        <MacroPanel data={macro} />
-        <CotPanel data={cot} />
-        <CorrelationPanel data={correlation} />
-        {brief?.sections?.calendar && <CalendarPanel section={brief.sections.calendar} />}
+      <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-3">
+          <MacroPanel data={macro} />
+          <CorrelationPanel data={correlation} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-3">
+          <CotPanel data={cot} />
+          {brief?.sections?.calendar && <CalendarPanel section={brief.sections.calendar} />}
+        </div>
       </div>
       {availableCount < 4 && <p className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/5 p-2 text-[11px] text-muted-foreground"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />Some feeds unavailable.</p>}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-[10px] text-muted-foreground"><span className="flex items-center gap-1"><Database className="h-3 w-3" /> Existing Tradex feeds · no directional forecast</span>{generatedAt && <span className="flex items-center gap-1"><Clock3 className="h-3 w-3" /> Brief generated {generatedAt}</span>}</div>
