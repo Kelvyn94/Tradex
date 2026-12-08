@@ -220,7 +220,7 @@ export function MarketBriefWidget() {
         <div><p className="text-[10px] uppercase tracking-wide text-muted-foreground">Feed coverage</p><p className="text-sm font-semibold text-foreground">{availableCount}/4 feeds</p></div>
         <div className="h-1.5 w-28 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${availableCount / 4 * 100}%` }} /></div>
       </div>
-      <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-3 lg:grid-cols-2">
         <MacroPanel data={macro} />
         <CotPanel data={cot} />
         <CorrelationPanel data={correlation} />
