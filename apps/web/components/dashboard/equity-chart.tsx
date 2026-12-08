@@ -78,8 +78,8 @@ export function EquityChart({ data }: EquityChartProps) {
       <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-muted/30 px-4 text-center">
         <div className="rounded-2xl bg-primary/10 p-3 text-primary"><Activity className="h-6 w-6" /></div>
         <div>
-          <p className="text-sm font-semibold text-foreground">Your equity journey starts here</p>
-          <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">Record at least two trades to see your equity progression and performance trends.</p>
+          <p className="text-sm font-semibold text-foreground">No equity history</p>
+          <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">Add two trades to view equity.</p>
         </div>
       </div>
     );
@@ -143,7 +143,7 @@ export function EquityChart({ data }: EquityChartProps) {
           {positive ? <TrendingUp className="h-3.5 w-3.5 text-emerald-500" /> : <TrendingDown className="h-3.5 w-3.5 text-rose-500" />}
           {chartData.length} recorded equity points
         </div>
-        <p className="text-[10px] text-muted-foreground">Drawdown is measured from the highest equity point in the selected period.</p>
+
       </div>
     </div>
   );

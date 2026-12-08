@@ -19,12 +19,12 @@ export function RecentTrades({ trades }: RecentTradesProps) {
   if (!trades || trades.length === 0) {
     return (
       <div className="py-8 text-center">
-        <p className="text-sm text-muted-foreground">No trades yet. Start logging your trades!</p>
+        <p className="text-sm text-muted-foreground">No trades yet.</p>
         <Link
           href="/trades"
           className="mt-2 inline-flex items-center gap-1 text-sm text-primary hover:underline"
         >
-          Log Your First Trade <ArrowRight className="h-3.5 w-3.5" />
+          Add Trade <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
     );

@@ -6,7 +6,6 @@ interface StatsCardProps {
   title: string;
   value: string;
   icon: LucideIcon;
-  description?: string;
   tone?: "default" | "success" | "danger" | "warning";
 }
 
@@ -28,7 +27,6 @@ export function StatsCard({
   title,
   value,
   icon: Icon,
-  description,
   tone = "default",
 }: StatsCardProps) {
   return (
@@ -48,11 +46,7 @@ export function StatsCard({
           >
             {value}
           </p>
-          {description && (
-            <p className="mt-2 max-w-[190px] text-[11px] leading-relaxed text-muted-foreground">
-              {description}
-            </p>
-          )}
+
         </div>
 
         <div

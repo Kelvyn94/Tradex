@@ -30,25 +30,25 @@
 
   html.light {
     color-scheme: light;
-    --background: 216 20% 94%;
-    --foreground: 220 30% 15%;
-    --card: 0 0% 100%;
-    --card-foreground: 220 30% 15%;
-    --primary: 174 78% 30%;
+    --background: 218 38% 86%;
+    --foreground: 222 38% 13%;
+    --card: 216 38% 93%;
+    --card-foreground: 222 38% 13%;
+    --primary: 199 82% 34%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 216 18% 89%;
-    --secondary-foreground: 220 25% 20%;
-    --muted: 216 16% 90%;
-    --muted-foreground: 218 13% 42%;
-    --accent: 216 17% 86%;
-    --accent-foreground: 220 30% 15%;
+    --secondary: 216 30% 82%;
+    --secondary-foreground: 222 32% 18%;
+    --muted: 216 27% 84%;
+    --muted-foreground: 218 20% 35%;
+    --accent: 204 35% 79%;
+    --accent-foreground: 222 38% 13%;
     --destructive: 0 67% 48%;
     --destructive-foreground: 0 0% 100%;
     --success: 153 62% 34%;
     --warning: 36 82% 42%;
-    --border: 216 14% 82%;
-    --input: 216 14% 82%;
-    --ring: 174 78% 30%;
+    --border: 215 25% 73%;
+    --input: 215 25% 73%;
+    --ring: 199 82% 34%;
   }
 
   * { @apply border-border; }
@@ -68,12 +68,12 @@
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss01";
     text-rendering: optimizeLegibility;
-    background-image: radial-gradient(ellipse at 50% -24%, rgba(20, 184, 166, 0.075), transparent 48%), linear-gradient(180deg, #07111e 0%, #080f1a 58%, #070c14 100%);
+    background-image: radial-gradient(ellipse at 12% 0%, rgba(37, 99, 235, 0.20), transparent 38%), radial-gradient(ellipse at 88% 8%, rgba(14, 165, 233, 0.10), transparent 34%), linear-gradient(145deg, #0a1b33 0%, #081629 48%, #07111e 100%);
     background-attachment: fixed;
   }
   img, svg, video, canvas { max-width: 100%; }
   html.light body {
-    background-image: radial-gradient(ellipse at 50% -20%, rgba(13, 148, 136, 0.055), transparent 50%), linear-gradient(180deg, #edf0f3 0%, #e6eaee 58%, #e2e7eb 100%);
+    background-image: radial-gradient(ellipse at 12% 0%, rgba(37, 99, 235, 0.18), transparent 40%), radial-gradient(ellipse at 88% 8%, rgba(14, 165, 233, 0.10), transparent 36%), linear-gradient(145deg, #d5e1f0 0%, #cbd9eb 52%, #c5d4e7 100%);
   }
   ::selection { color: #061312; background: rgba(45, 212, 191, 0.72); }
   :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
@@ -82,7 +82,8 @@
 @layer components {
   .dashboard-panel {
     @apply min-w-0 rounded-2xl border border-border/90 bg-card;
-    box-shadow: 0 1px 0 rgba(255,255,255,.025), 0 12px 32px rgba(0,0,0,.10);
+    background-image: linear-gradient(145deg, rgba(37, 99, 235, 0.075), transparent 58%);
+    box-shadow: 0 1px 0 rgba(255,255,255,.025), 0 12px 32px rgba(0,0,0,.14);
   }
   .section-eyebrow {
     @apply text-[10px] font-semibold uppercase tracking-[0.19em] text-muted-foreground;

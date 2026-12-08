@@ -100,7 +100,7 @@ function MacroPanel({ data }: { data: MacroData | null }) {
         </div>)}
       </div>
       {data?.riskRegimeCaveat && <p className="mt-3 flex items-start gap-1.5 rounded-md border border-warning/30 bg-warning/5 p-2 text-[11px] leading-relaxed text-muted-foreground"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />{data.riskRegimeCaveat}</p>}
-      <p className="mt-3 text-[10px] text-muted-foreground">Data Engine · DXY / US10Y / VIX · Regime is contextual, not a trade signal.</p>
+      <p className="mt-3 text-[10px] text-muted-foreground">Data Engine · Regime is contextual, not a trade signal.</p>
     </section>
   );
 }
@@ -141,7 +141,7 @@ function CorrelationPanel({ data }: { data: CorrelationData | null }) {
       <div className="h-2 overflow-hidden rounded-full bg-muted"><div className={cn("h-full rounded-full", pair.type === "POSITIVE" ? "bg-success" : "bg-destructive")} style={{ width: `${Math.min(1, Math.abs(pair.correlation)) * 100}%` }} /></div>
       <p className="mt-1 text-[10px] text-muted-foreground">{pair.type === "POSITIVE" ? "Positive" : "Negative"} relationship</p>
     </div>)}</div> : <p className="py-3 text-xs text-muted-foreground">Correlation data is currently unavailable.</p>}
-    <p className="mt-3 border-t border-border pt-2 text-[10px] text-muted-foreground">Data Engine · Correlation matrix · Co-movement is not causation.</p>
+    <p className="mt-3 border-t border-border pt-2 text-[10px] text-muted-foreground">Data Engine · Co-movement is not causation.</p>
   </section>;
 }
 function CalendarPanel({ section }: { section: BriefSection }) {
@@ -200,7 +200,7 @@ export function MarketBriefWidget() {
     {!loading && error && <p className="py-6 text-center text-sm text-muted-foreground">Market data is currently unavailable.</p>}
     {!loading && !error && <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/35 px-3 py-2">
-        <div><p className="text-[10px] uppercase tracking-wide text-muted-foreground">Feed coverage</p><p className="text-sm font-semibold text-foreground">{availableCount}/4 feeds available</p></div>
+        <div><p className="text-[10px] uppercase tracking-wide text-muted-foreground">Feed coverage</p><p className="text-sm font-semibold text-foreground">{availableCount}/4 feeds</p></div>
         <div className="h-1.5 w-28 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${availableCount / 4 * 100}%` }} /></div>
       </div>
       <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-2">
@@ -209,9 +209,9 @@ export function MarketBriefWidget() {
         <CorrelationPanel data={correlation} />
         {brief?.sections?.calendar && <CalendarPanel section={brief.sections.calendar} />}
       </div>
-      {availableCount < 4 && <p className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/5 p-2 text-[11px] text-muted-foreground"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />Some feeds are unavailable. Missing information is shown as unavailable rather than estimated.</p>}
+      {availableCount < 4 && <p className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/5 p-2 text-[11px] text-muted-foreground"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />Some feeds unavailable.</p>}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-[10px] text-muted-foreground"><span className="flex items-center gap-1"><Database className="h-3 w-3" /> Existing Tradex feeds · no directional forecast</span>{generatedAt && <span className="flex items-center gap-1"><Clock3 className="h-3 w-3" /> Brief generated {generatedAt}</span>}</div>
-      <p className="text-[10px] leading-relaxed text-muted-foreground">COT updates weekly. Market regime is a contextual heuristic, not a trade signal. Correlation does not imply causation.</p>
+      <p className="text-[10px] leading-relaxed text-muted-foreground">COT updates weekly. Context only; not a trade signal.</p>
     </div>}
   </CardContent></Card>;
 }

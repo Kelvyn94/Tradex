@@ -1,6 +1,5 @@
 import {
   Activity,
-  ArrowUpRight,
   BarChart3,
   DollarSign,
   TrendingUp,
@@ -27,20 +26,10 @@ async function getDashboardData(): Promise<DashboardData | null> {
   }
 }
 
-function SectionHeading({
-  eyebrow,
-  title,
-  description,
-}: {
-  eyebrow?: string;
-  title: string;
-  description?: string;
-}) {
+function SectionHeading({ title }: { title: string }) {
   return (
-    <div className="mb-4 flex flex-col gap-1">
-      {eyebrow && <p className="section-eyebrow">{eyebrow}</p>}
+    <div className="mb-3">
       <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">{title}</h2>
-      {description && <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground sm:text-sm">{description}</p>}
     </div>
   );
 }
@@ -51,46 +40,31 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6 pb-6 sm:space-y-8">
-      <header className="flex flex-col gap-2 border-b border-border/70 pb-4 sm:pb-5">
-        <span className="section-eyebrow">Trading intelligence</span>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-[1.65rem] font-bold tracking-tight text-foreground sm:text-3xl">
-              <span className="text-gradient">Market Overview</span>
-            </h1>
-            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              A clear view of market conditions and your trading performance, with each data feed presented once.
-            </p>
-          </div>
-          <div className="hidden items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1.5 text-[11px] text-muted-foreground sm:flex">
-            <Activity className="h-3.5 w-3.5 text-primary" />
-            Trading workspace
-          </div>
-        </div>
+      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-border/70 pb-4 sm:pb-5">
+        <h1 className="text-[1.65rem] font-bold tracking-tight text-foreground sm:text-3xl">
+          <span className="text-gradient">Dashboard</span>
+        </h1>
+        <span className="text-xs text-muted-foreground">Market overview</span>
       </header>
 
       <section aria-label="Trading performance summary" className="space-y-3">
-        <SectionHeading eyebrow="Your account at a glance" title="Performance Snapshot" description="Core results from the trades recorded in your journal." />
+        <SectionHeading title="Trading Stats" />
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
-          <StatsCard title="Total Trades" value={String(stats?.total ?? 0)} icon={Activity} description="Recorded journal trades" />
-          <StatsCard title="Win Rate" value={`${(stats?.winRate ?? 0).toFixed(1)}%`} icon={BarChart3} tone={(stats?.winRate ?? 0) >= 50 ? "success" : "warning"} description="Winning trade percentage" />
-          <StatsCard title="Total P&L" value={`$${(stats?.totalPnl ?? 0).toFixed(2)}`} icon={DollarSign} tone={(stats?.totalPnl ?? 0) >= 0 ? "success" : "danger"} description="Net recorded profit or loss" />
-          <StatsCard title="Average R:R" value={`${(stats?.avgRR ?? 0).toFixed(2)}:1`} icon={TrendingUp} description="Average reward-to-risk" />
+          <StatsCard title="Trades" value={String(stats?.total ?? 0)} icon={Activity} />
+          <StatsCard title="Win Rate" value={`${(stats?.winRate ?? 0).toFixed(1)}%`} icon={BarChart3} tone={(stats?.winRate ?? 0) >= 50 ? "success" : "warning"} />
+          <StatsCard title="Net P&L" value={`$${(stats?.totalPnl ?? 0).toFixed(2)}`} icon={DollarSign} tone={(stats?.totalPnl ?? 0) >= 0 ? "success" : "danger"} />
+          <StatsCard title="Avg. R:R" value={`${(stats?.avgRR ?? 0).toFixed(2)}:1`} icon={TrendingUp} />
         </div>
       </section>
 
-      <section className="space-y-4">
-        <div className="flex items-center justify-between gap-3">
-          <SectionHeading eyebrow="Daily intelligence" title="Market Brief" description="Macro conditions, COT institutional positioning, cross-asset relationships and upcoming catalysts." />
-          <ArrowUpRight className="mb-5 h-4 w-4 shrink-0 text-muted-foreground" />
-        </div>
+      <section>
         <WidgetErrorBoundary label="Market Brief">
           <MarketBriefWidget />
         </WidgetErrorBoundary>
       </section>
 
       <section className="space-y-4">
-        <SectionHeading eyebrow="Detailed event information" title="Economic Events & Policy" description="Detailed scheduled events and central-bank decisions; macro, COT and correlation feeds remain consolidated in Market Brief." />
+        <SectionHeading title="Calendar & Policy" />
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 sm:gap-4">
           <WidgetErrorBoundary label="Economic Calendar">
             <EconomicCalendarWidget />
@@ -103,17 +77,17 @@ export default async function DashboardPage() {
 
       <section className="grid grid-cols-1 gap-3 lg:grid-cols-2 sm:gap-4">
         <div className="dashboard-panel min-w-0 p-4 sm:p-5">
-          <SectionHeading title="Market Sentiment" description="Current sentiment context across tracked markets." />
+          <SectionHeading title="Sentiment" />
           <Card className="overflow-hidden border-border/70 bg-card">
             <CardContent className="p-3 sm:p-4">
-              <WidgetErrorBoundary label="Market Sentiment">
+              <WidgetErrorBoundary label="Sentiment">
                 <SentimentWidget />
               </WidgetErrorBoundary>
             </CardContent>
           </Card>
         </div>
         <div className="dashboard-panel min-w-0 p-4 sm:p-5">
-          <SectionHeading title="SMT Signals" description="Inter-market divergence signals to review alongside your setup." />
+          <SectionHeading title="SMT Signals" />
           <WidgetErrorBoundary label="SMT Signals">
             <SMTSignalFeed />
           </WidgetErrorBoundary>
@@ -121,19 +95,19 @@ export default async function DashboardPage() {
       </section>
 
       <section className="space-y-4 border-t border-border/70 pt-6">
-        <SectionHeading eyebrow="Your trading results" title="Performance Analytics" description="Review consistency, profitability and equity progression using your recorded trading history." />
+        <SectionHeading title="Performance" />
         {stats ? (
           <PerformanceInsights stats={stats} monthly={data?.monthly ?? []} />
         ) : (
           <div className="dashboard-panel flex min-h-32 items-center justify-center p-5 text-center text-sm text-muted-foreground">
-            Performance analytics are temporarily unavailable. Your dashboard will retry when data is available.
+            No performance data yet.
           </div>
         )}
       </section>
 
       <section className="dashboard-panel overflow-hidden">
         <div className="border-b border-border px-4 py-4 sm:px-5">
-          <SectionHeading title="Recent Trades" description="Your latest recorded executions and journal entries." />
+          <SectionHeading title="Recent Trades" />
         </div>
         <div className="p-3 sm:p-5">
           <WidgetErrorBoundary label="Recent Trades">
@@ -144,7 +118,7 @@ export default async function DashboardPage() {
 
       <section className="dashboard-panel overflow-hidden">
         <div className="border-b border-border px-4 py-4 sm:px-5">
-          <SectionHeading title="Equity Curve" description="Account equity progression and drawdown profile across the selected period." />
+          <SectionHeading title="Equity Curve" />
         </div>
         <div className="p-3 sm:p-5">
           <WidgetErrorBoundary label="Equity Curve">

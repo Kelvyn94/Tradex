@@ -29,17 +29,15 @@ export function PerformanceInsights({ stats, monthly }: PerformanceInsightsProps
   const lossPercent = total > 0 ? (losses / total) * 100 : 0;
   const monthlyData = (monthly || []).map((point) => ({ ...point, label: point.month }));
   const streakCards = [
-    { label: "Best winning streak", value: stats.maxConsecWin, icon: Flame, tone: "text-emerald-500", background: "bg-emerald-500/10", explanation: "Most consecutive winning trades" },
-    { label: "Longest losing streak", value: stats.maxConsecLoss, icon: ShieldAlert, tone: "text-rose-500", background: "bg-rose-500/10", explanation: "Most consecutive losing trades" },
+    { label: "Win streak", value: stats.maxConsecWin, icon: Flame, tone: "text-emerald-500", background: "bg-emerald-500/10", explanation: "" },
+    { label: "Loss streak", value: stats.maxConsecLoss, icon: ShieldAlert, tone: "text-rose-500", background: "bg-rose-500/10", explanation: "" },
   ];
 
   return (
     <div className="grid grid-cols-1 gap-3 xl:grid-cols-3 sm:gap-4">
       <div className="dashboard-panel min-w-0 p-3 sm:p-5 lg:col-span-1">
         <div className="mb-4">
-          <p className="section-eyebrow">Trade outcomes</p>
-          <h3 className="mt-1 text-sm font-semibold text-foreground">Win / Loss distribution</h3>
-          <p className="mt-1 text-xs text-muted-foreground">Closed trade outcomes recorded in your journal</p>
+          <h3 className="text-sm font-semibold text-foreground">Win / Loss</h3>
         </div>
         {total === 0 ? (
           <div className="flex h-44 items-center justify-center text-center text-xs text-muted-foreground">Trade outcomes will appear here once recorded.</div>
@@ -77,9 +75,7 @@ export function PerformanceInsights({ stats, monthly }: PerformanceInsightsProps
 
       <div className="dashboard-panel min-w-0 p-3 sm:p-5 lg:col-span-2">
         <div className="mb-4">
-          <p className="section-eyebrow">Profitability trend</p>
-          <h3 className="mt-1 text-sm font-semibold text-foreground">Monthly P&L</h3>
-          <p className="mt-1 text-xs text-muted-foreground">Your recorded profit and loss by month</p>
+          <h3 className="text-sm font-semibold text-foreground">Monthly P&L</h3>
         </div>
         {monthlyData.length === 0 ? (
           <div className="flex h-52 items-center justify-center text-center text-xs text-muted-foreground">Monthly performance will appear when trading history is available.</div>
@@ -107,7 +103,7 @@ export function PerformanceInsights({ stats, monthly }: PerformanceInsightsProps
             <div><p className="section-eyebrow">Largest win</p><p className="mt-1 break-words text-lg font-bold tabular-nums text-emerald-500">{money(stats.largestWin || 0)}</p></div>
             <div><p className="section-eyebrow">Largest loss</p><p className="mt-1 break-words text-lg font-bold tabular-nums text-rose-500">{money(Math.abs(stats.largestLoss || 0))}</p></div>
           </div>
-          <p className="mt-3 text-[10px] text-muted-foreground">Largest individual winning and losing trade amounts.</p>
+
         </div>
         {streakCards.map((item) => {
           const Icon = item.icon;
@@ -117,7 +113,7 @@ export function PerformanceInsights({ stats, monthly }: PerformanceInsightsProps
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-foreground">{item.label}</p>
                 <p className="mt-1 text-2xl font-bold tabular-nums text-foreground">{item.value || 0}<span className="ml-1 text-xs font-medium text-muted-foreground">trades</span></p>
-                <p className="mt-1 text-[10px] text-muted-foreground">{item.explanation}</p>
+
               </div>
             </div>
           );

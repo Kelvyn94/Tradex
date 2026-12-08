@@ -38,10 +38,7 @@ export async function SMTSignalFeed() {
 
   if (!signals) {
     return (
-      <FeedOffline
-        title="SMT signal feed offline"
-        description="Smart money divergence signals are currently unavailable."
-      />
+      <FeedOffline title="SMT unavailable" description="" />
     );
   }
 
@@ -54,7 +51,7 @@ export async function SMTSignalFeed() {
         </div>
         {signals.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
-            No SMT divergences detected in the last scan cycle.
+            No signals detected.
           </p>
         ) : (
           <ul className="space-y-3">

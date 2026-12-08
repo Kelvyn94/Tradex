@@ -29,7 +29,7 @@ function formatReleaseDate(value: string) {
 export async function EconomicCalendarWidget() {
   const releases = await getUpcomingReleases();
   if (!releases || releases.length === 0) {
-    return <FeedOffline title="Economic calendar offline" description="Upcoming release data is currently unavailable." />;
+    return <FeedOffline title="Calendar unavailable" description="" />;
   }
   return (
     <Card>
