@@ -22,9 +22,10 @@ export default async function DataEngineDashboardPage() {
   ]);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="flex items-center gap-2 text-xl font-bold text-foreground sm:text-2xl">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="space-y-1">
+        <p className="section-eyebrow">Intelligence infrastructure</p>
+        <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
           <Database className="h-5 w-5 text-primary" /> Data Engine
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -35,8 +36,8 @@ export default async function DataEngineDashboardPage() {
       <PriceTicker />
 
       <Card>
-        <CardContent className="p-4">
-          <h2 className="mb-3 text-sm font-semibold text-foreground">Trading Signals</h2>
+        <CardContent className="p-3 sm:p-4">
+          <div className="mb-3 flex items-center justify-between gap-2"><h2 className="text-sm font-semibold text-foreground">Trading Signals</h2><span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">External feed</span></div>
           {signals === null ? (
             <FeedOffline title="Signals feed offline" />
           ) : signals.length === 0 ? (
@@ -46,7 +47,7 @@ export default async function DataEngineDashboardPage() {
               {signals.map((signal, index) => (
                 <div
                   key={`${signal.asset_symbol}-${index}`}
-                  className="flex items-center justify-between border-b border-border py-2 last:border-0"
+                  className="flex flex-wrap items-center justify-between gap-2 border-b border-border py-3 last:border-0"
                 >
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-foreground">{signal.asset_symbol}</span>
@@ -67,8 +68,8 @@ export default async function DataEngineDashboardPage() {
       </Card>
 
       <Card>
-        <CardContent className="p-4">
-          <h2 className="mb-3 text-sm font-semibold text-foreground">AI Insights Feed</h2>
+        <CardContent className="p-3 sm:p-4">
+          <div className="mb-3 flex items-center justify-between gap-2"><h2 className="text-sm font-semibold text-foreground">AI Insights Feed</h2><span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Latest 10</span></div>
           {insights === null ? (
             <FeedOffline title="Insights feed offline" />
           ) : insights.length === 0 ? (

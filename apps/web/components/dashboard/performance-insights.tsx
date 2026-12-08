@@ -34,8 +34,8 @@ export function PerformanceInsights({ stats, monthly }: PerformanceInsightsProps
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-      <div className="dashboard-panel min-w-0 p-4 sm:p-5 xl:col-span-1">
+    <div className="grid grid-cols-1 gap-3 xl:grid-cols-3 sm:gap-4">
+      <div className="dashboard-panel min-w-0 p-3 sm:p-5 lg:col-span-1">
         <div className="mb-4">
           <p className="section-eyebrow">Trade outcomes</p>
           <h3 className="mt-1 text-sm font-semibold text-foreground">Win / Loss distribution</h3>
@@ -75,7 +75,7 @@ export function PerformanceInsights({ stats, monthly }: PerformanceInsightsProps
         )}
       </div>
 
-      <div className="dashboard-panel min-w-0 p-4 sm:p-5 xl:col-span-2">
+      <div className="dashboard-panel min-w-0 p-3 sm:p-5 lg:col-span-2">
         <div className="mb-4">
           <p className="section-eyebrow">Profitability trend</p>
           <h3 className="mt-1 text-sm font-semibold text-foreground">Monthly P&L</h3>
@@ -100,7 +100,7 @@ export function PerformanceInsights({ stats, monthly }: PerformanceInsightsProps
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:col-span-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-3 sm:gap-4">
         <div className="dashboard-panel p-4 sm:p-5">
           <div className="mb-4 flex items-center gap-2"><Award className="h-4 w-4 text-emerald-500" /><h3 className="text-sm font-semibold text-foreground">Trade extremes</h3></div>
           <div className="grid grid-cols-2 gap-3">

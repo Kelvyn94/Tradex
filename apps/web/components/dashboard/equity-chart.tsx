@@ -99,10 +99,10 @@ export function EquityChart({ data }: EquityChartProps) {
             <p className="mt-1 text-lg font-semibold tabular-nums text-foreground">{money(insights.drawdown)} <span className="ml-1 text-xs font-medium text-muted-foreground">({insights.drawdownPercent.toFixed(2)}%)</span></p>
           </div>
         </div>
-        <div className="flex w-fit items-center gap-1 rounded-lg border border-border bg-muted/60 p-1">
+        <div className="flex w-full items-center justify-between gap-1 overflow-x-auto rounded-lg border border-border bg-muted/60 p-1 sm:w-fit sm:justify-start">
           {PERIODS.map((item) => (
             <button key={item.value} type="button" onClick={() => setPeriod(item.value)} aria-pressed={period === item.value}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${period === item.value ? "bg-primary/15 text-primary shadow-sm" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
+              className={`min-w-0 flex-1 rounded-md px-3 py-2 text-xs font-semibold transition-colors sm:flex-none sm:py-1.5 ${period === item.value ? "bg-primary/15 text-primary shadow-sm" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
               {item.label}
             </button>
           ))}

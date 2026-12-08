@@ -191,7 +191,7 @@ export function MarketBriefWidget() {
   const availableCount = feedAvailability.filter(Boolean).length;
   const generatedAt = brief?.generatedAt ? formatTimestamp(brief.generatedAt) : null;
 
-  return <Card><CardContent className="p-4 sm:p-5">
+  return <Card><CardContent className="p-3 sm:p-5">
     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
       <div className="flex items-center gap-2"><Newspaper className="h-4 w-4 text-primary" /><h3 className="text-sm font-semibold text-foreground">Market Brief</h3><Badge variant="outline" className="text-[10px]">Live data context</Badge></div>
       <div className="flex rounded-md border border-border p-0.5">{(["daily", "weekly"] as const).map((value) => <button key={value} type="button" onClick={() => setPeriod(value)} aria-pressed={period === value} className={cn("rounded px-2.5 py-1 text-xs font-medium capitalize transition-colors", period === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>{value}</button>)}</div>
@@ -203,7 +203,7 @@ export function MarketBriefWidget() {
         <div><p className="text-[10px] uppercase tracking-wide text-muted-foreground">Feed coverage</p><p className="text-sm font-semibold text-foreground">{availableCount}/4 feeds available</p></div>
         <div className="h-1.5 w-28 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${availableCount / 4 * 100}%` }} /></div>
       </div>
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-2">
         <MacroPanel data={macro} />
         <CotPanel data={cot} />
         <CorrelationPanel data={correlation} />

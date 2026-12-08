@@ -50,12 +50,12 @@ export default async function DashboardPage() {
   const stats = data?.stats;
 
   return (
-    <div className="space-y-8 pb-6">
-      <header className="flex flex-col gap-2 border-b border-border/70 pb-5">
+    <div className="space-y-6 pb-6 sm:space-y-8">
+      <header className="flex flex-col gap-2 border-b border-border/70 pb-4 sm:pb-5">
         <span className="section-eyebrow">Trading intelligence</span>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            <h1 className="text-[1.65rem] font-bold tracking-tight text-foreground sm:text-3xl">
               <span className="text-gradient">Market Overview</span>
             </h1>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
@@ -71,7 +71,7 @@ export default async function DashboardPage() {
 
       <section aria-label="Trading performance summary" className="space-y-3">
         <SectionHeading eyebrow="Your account at a glance" title="Performance Snapshot" description="Core results from the trades recorded in your journal." />
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
           <StatsCard title="Total Trades" value={String(stats?.total ?? 0)} icon={Activity} description="Recorded journal trades" />
           <StatsCard title="Win Rate" value={`${(stats?.winRate ?? 0).toFixed(1)}%`} icon={BarChart3} tone={(stats?.winRate ?? 0) >= 50 ? "success" : "warning"} description="Winning trade percentage" />
           <StatsCard title="Total P&L" value={`$${(stats?.totalPnl ?? 0).toFixed(2)}`} icon={DollarSign} tone={(stats?.totalPnl ?? 0) >= 0 ? "success" : "danger"} description="Net recorded profit or loss" />
@@ -91,7 +91,7 @@ export default async function DashboardPage() {
 
       <section className="space-y-4">
         <SectionHeading eyebrow="Detailed event information" title="Economic Events & Policy" description="Detailed scheduled events and central-bank decisions; macro, COT and correlation feeds remain consolidated in Market Brief." />
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 sm:gap-4">
           <WidgetErrorBoundary label="Economic Calendar">
             <EconomicCalendarWidget />
           </WidgetErrorBoundary>
@@ -101,7 +101,7 @@ export default async function DashboardPage() {
         </div>
       </section>
 
-      <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <section className="grid grid-cols-1 gap-3 lg:grid-cols-2 sm:gap-4">
         <div className="dashboard-panel min-w-0 p-4 sm:p-5">
           <SectionHeading title="Market Sentiment" description="Current sentiment context across tracked markets." />
           <Card className="overflow-hidden border-border/70 bg-card">

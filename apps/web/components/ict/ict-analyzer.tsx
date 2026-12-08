@@ -48,16 +48,17 @@ export function ICTAnalyzer() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 sm:space-y-5">
       <Card>
-        <CardContent className="flex flex-wrap items-center gap-2 p-4">
+        <CardContent className="p-3 sm:p-4">
+          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-thin sm:flex-wrap sm:overflow-visible">
           {ASSETS.map((symbol) => (
             <button
               key={symbol}
               type="button"
               onClick={() => setAsset(symbol)}
               className={cn(
-                "rounded-md border px-3 py-1.5 font-mono text-xs font-medium transition-colors",
+                "min-h-10 shrink-0 rounded-lg border px-3 py-2 font-mono text-xs font-semibold tracking-wide transition-colors",
                 asset === symbol
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground",
@@ -66,7 +67,8 @@ export function ICTAnalyzer() {
               {symbol}
             </button>
           ))}
-          <Button size="sm" onClick={handleAnalyze} disabled={loading} className="ml-auto gap-1.5">
+          </div>
+          <Button size="sm" onClick={handleAnalyze} disabled={loading} className="mt-3 w-full gap-1.5 sm:ml-auto sm:mt-3 sm:w-auto">
             {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
             Analyze
           </Button>
@@ -76,7 +78,7 @@ export function ICTAnalyzer() {
       {offline && <FeedOffline title="ICT analysis feed offline" description="Structure/order-block analysis depends on the external Data Engine." />}
 
       {analysis && !offline && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Card>
             <CardContent className="p-4">
               <h3 className="mb-2 text-sm font-semibold text-foreground">Signal</h3>

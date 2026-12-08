@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TradeFormDialog } from "./trade-form-dialog";
+import { MobileTradeCards } from "./mobile-trade-cards";
 import { createTrade, deleteTrade, updateTrade } from "@/lib/trades";
 import { cn } from "@/lib/utils";
 import type { Trade, TradeFormInput } from "@/lib/types";
@@ -65,6 +66,11 @@ export function TradesTable({ initialTrades }: TradesTableProps) {
     router.refresh();
   }
 
+  function editTrade(trade: Trade) {
+    setEditingTrade(trade);
+    setFormOpen(true);
+  }
+
   return (
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -119,7 +125,13 @@ export function TradesTable({ initialTrades }: TradesTableProps) {
         </CardContent>
       </Card>
 
-      <Card className="dashboard-panel overflow-hidden">
+      <div className="flex items-center justify-between px-0.5 lg:hidden">
+        <div className="flex items-center gap-2"><Activity className="h-4 w-4 text-primary" /><span className="text-xs font-semibold text-foreground">Execution history</span></div>
+        <span className="text-[10px] tabular-nums text-muted-foreground">{filteredTrades.length} records</span>
+      </div>
+      <MobileTradeCards trades={filteredTrades} onEdit={editTrade} onDelete={handleDelete} />
+
+      <Card className="dashboard-panel hidden overflow-hidden lg:block">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <div className="flex items-center gap-2"><Activity className="h-4 w-4 text-primary" /><span className="text-xs font-semibold text-foreground">Execution history</span></div>
           <span className="text-[10px] tabular-nums text-muted-foreground">{filteredTrades.length} records</span>
@@ -156,7 +168,7 @@ export function TradesTable({ initialTrades }: TradesTableProps) {
                       <TableCell className={cn("tabular-price text-right font-bold", isWin ? "text-success" : "text-destructive")}>{isWin ? "+" : ""}{formatNumber(pnl)}</TableCell>
                       <TableCell className={cn("tabular-price text-right font-bold", isWin ? "text-success" : "text-destructive")}>{isWin ? "+" : ""}{formatNumber(pnlPct)}%</TableCell>
                       <TableCell><div className="flex items-center justify-center gap-1">
-                        <button type="button" aria-label="Edit trade" onClick={() => { setEditingTrade(trade); setFormOpen(true); }} className="rounded p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-primary"><Edit2 className="h-3.5 w-3.5" /></button>
+                        <button type="button" aria-label="Edit trade" onClick={() => editTrade(trade)} className="rounded p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-primary"><Edit2 className="h-3.5 w-3.5" /></button>
                         <button type="button" aria-label="Delete trade" onClick={() => handleDelete(trade.id)} className="rounded p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /></button>
                       </div></TableCell>
                     </TableRow>

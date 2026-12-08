@@ -29,6 +29,10 @@ export async function middleware(request: NextRequest) {
     "/icon-512.png",
     "/icon.svg",
     "/tradex-logo.png",
+    "/tradex-mark.svg",
+    "/tradex-app-icon.svg",
+    "/tradex-app-icon-192.png",
+    "/tradex-app-icon-512.png",
   ];
 
   // Browsers must be able to fetch installation assets before a user signs in.
@@ -64,5 +68,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/auth|manifest.webmanifest|sw.js|offline.html|icon-192.png|icon-512.png|icon.svg|tradex-logo.png).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/auth|manifest.webmanifest|sw.js|offline.html|icon-192.png|icon-512.png|icon.svg|tradex-logo.png|tradex-mark.svg|tradex-app-icon.svg|tradex-app-icon-192.png|tradex-app-icon-512.png).*)"],
 };

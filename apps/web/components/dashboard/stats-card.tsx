@@ -35,14 +35,14 @@ export function StatsCard({
     <Card className="dashboard-panel group relative h-full overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg">
       <div className="absolute right-0 top-0 h-20 w-20 rounded-full bg-teal-400/[0.035] blur-2xl transition-all group-hover:bg-teal-400/[0.08]" />
 
-      <CardContent className="relative flex h-full min-h-[126px] items-start justify-between gap-3 p-4 sm:p-5">
+      <CardContent className="relative flex h-full min-h-[112px] items-start justify-between gap-2.5 p-3 sm:min-h-[126px] sm:gap-3 sm:p-5">
         <div className="min-w-0">
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground sm:text-[11px]">
             {title}
           </p>
           <p
             className={cn(
-              "tabular-price mt-2 break-words text-xl font-bold tracking-tight sm:text-2xl",
+              "tabular-price mt-2 break-words text-lg font-bold tracking-tight sm:text-2xl",
               TONE_CLASSES[tone],
             )}
           >
