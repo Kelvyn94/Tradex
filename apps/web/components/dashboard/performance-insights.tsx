@@ -96,7 +96,7 @@ export function PerformanceInsights({ stats, monthly }: PerformanceInsightsProps
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-3 sm:gap-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:col-span-3 sm:gap-4">
         <div className="dashboard-panel p-4 sm:p-5">
           <div className="mb-4 flex items-center gap-2"><Award className="h-4 w-4 text-emerald-500" /><h3 className="text-sm font-semibold text-foreground">Trade extremes</h3></div>
           <div className="grid grid-cols-2 gap-3">

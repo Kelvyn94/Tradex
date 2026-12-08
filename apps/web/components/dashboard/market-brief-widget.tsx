@@ -37,6 +37,8 @@ interface CorrelationPair {
   asset1: string; asset2: string; correlation: number; type: "POSITIVE" | "NEGATIVE";
 }
 interface CorrelationData { strongCorrelations: CorrelationPair[]; }
+interface LatestPrice { close?: number; }
+const PRICE_ASSETS = ["EURUSD", "GBPUSD", "XAUUSD", "XAGUSD", "XAUEUR", "XAUGBP"] as const;
 
 const REGIMES = [
   { key: "RISK_ON", label: "Risk-On", tone: "success" as const },
@@ -102,6 +104,29 @@ function MacroPanel({ data }: { data: MacroData | null }) {
       </div>
       {data?.riskRegimeCaveat && <p className="mt-3 flex items-start gap-1.5 rounded-md border border-warning/30 bg-warning/5 p-2 text-[11px] leading-relaxed text-muted-foreground"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />{data.riskRegimeCaveat}</p>}
       <p className="mt-3 text-[10px] text-muted-foreground">Data Engine · Regime is contextual, not a trade signal.</p>
+    </section>
+  );
+}
+function MarketPricesPanel({ prices }: { prices: Record<string, number | null> }) {
+  return (
+    <section className="rounded-lg border border-border p-3">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-primary" /><h4 className="text-sm font-semibold">Market prices</h4></div>
+        <Badge variant="outline">6 instruments</Badge>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {PRICE_ASSETS.map((asset) => {
+          const price = prices[asset];
+          const digits = asset.startsWith("XAU") || asset === "XAGUSD" ? 2 : 4;
+          return (
+            <div key={asset} className="min-w-0 rounded-md bg-muted/35 p-2">
+              <div className="flex items-center gap-1.5"><MarketAssetIcon asset={asset} /><span className="truncate text-[10px] font-semibold text-muted-foreground">{asset}</span></div>
+              <p className="mt-1.5 truncate font-mono text-sm font-bold tabular-nums text-foreground">{typeof price === "number" && Number.isFinite(price) ? price.toFixed(digits) : "—"}</p>
+            </div>
+          );
+        })}
+      </div>
+      <p className="mt-2 text-[10px] text-muted-foreground">Data Engine · Latest available candle close; may be delayed.</p>
     </section>
   );
 }
@@ -177,6 +202,7 @@ export function MarketBriefWidget() {
   const [macro, setMacro] = React.useState<MacroData | null>(null);
   const [cot, setCot] = React.useState<COTPosition[] | null>(null);
   const [correlation, setCorrelation] = React.useState<CorrelationData | null>(null);
+  const [prices, setPrices] = React.useState<Record<string, number | null>>({});
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(false);
 
@@ -189,13 +215,15 @@ export function MarketBriefWidget() {
       safeFetch<MacroData>("/data-engine/macro"),
       safeFetch<COTPosition[]>("/data-engine/cot"),
       safeFetch<CorrelationData>("/data-engine/correlation"),
-    ]).then(([briefResult, macroResult, cotResult, correlationResult]) => {
+      Promise.all(PRICE_ASSETS.map((asset) => safeFetch<LatestPrice>(`/data-engine/price/${asset}`))),
+    ]).then(([briefResult, macroResult, cotResult, correlationResult, priceResults]) => {
       if (cancelled) return;
       setBrief(briefResult);
       setMacro(macroResult);
       setCot(cotResult);
       setCorrelation(correlationResult);
-      setError(!briefResult && !macroResult && !cotResult && !correlationResult);
+      setPrices(Object.fromEntries(PRICE_ASSETS.map((asset, index) => [asset, priceResults[index]?.close ?? null])));
+      setError(!briefResult && !macroResult && !cotResult && !correlationResult && priceResults.every((item) => !item));
     }).finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [period]);
@@ -225,6 +253,7 @@ export function MarketBriefWidget() {
         <div className="flex min-w-0 flex-col gap-3">
           <MacroPanel data={macro} />
           <CorrelationPanel data={correlation} />
+          <MarketPricesPanel prices={prices} />
         </div>
         <div className="flex min-w-0 flex-col gap-3">
           <CotPanel data={cot} />
