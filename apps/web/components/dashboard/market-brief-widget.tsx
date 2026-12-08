@@ -105,6 +105,24 @@ function MacroPanel({ data }: { data: MacroData | null }) {
   );
 }
 function netLabel(value: number) { return value > 0 ? "Net long" : value < 0 ? "Net short" : "Neutral"; }
+function CotRing({ value, max }: { value: number; max: number }) {
+  const radius = 23;
+  const circumference = 2 * Math.PI * radius;
+  const progress = Math.min(1, Math.abs(value) / max) * circumference;
+  const tone = value > 0 ? "text-success" : value < 0 ? "text-destructive" : "text-muted-foreground";
+  const compactValue = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(Math.abs(value));
+  return (
+    <div className="flex min-w-0 flex-col items-center rounded-md bg-muted/30 px-2 py-2" title={`${value.toLocaleString()} net contracts · ${netLabel(value)}`}>
+      <svg viewBox="0 0 56 56" className="h-14 w-14" role="img" aria-label={`${value.toLocaleString()} net contracts, ${netLabel(value)}`}>
+        <circle cx="28" cy="28" r={radius} fill="none" stroke="currentColor" strokeWidth="4" className="text-border" />
+        {value !== 0 && <circle cx="28" cy="28" r={radius} fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${progress} ${circumference}`} transform="rotate(-90 28 28)" className={tone} />}
+        <text x="28" y="31" textAnchor="middle" fill="currentColor" className="text-[9px] font-bold tabular-nums">{compactValue}</text>
+      </svg>
+      <span className={cn("mt-1 text-[10px] font-semibold tabular-nums", tone)}>{value > 0 ? "+" : ""}{value.toLocaleString()}</span>
+      <span className="mt-0.5 text-[10px] text-muted-foreground">{netLabel(value)}</span>
+    </div>
+  );
+}
 function CotPanel({ data }: { data: COTPosition[] | null }) {
   const positions = data?.slice(0, 4) ?? [];
   const max = Math.max(1, ...positions.flatMap((p) => [Math.abs(p.commercial?.net ?? 0), Math.abs(p.nonCommercial?.net ?? 0)]));
@@ -113,20 +131,19 @@ function CotPanel({ data }: { data: COTPosition[] | null }) {
     <div className="mb-1 flex items-center justify-between gap-2"><div className="flex items-center gap-2"><Users className="h-4 w-4 text-primary" /><h4 className="text-sm font-semibold">Institutional positioning</h4></div><Badge variant={positions.length ? "success" : "outline"}>{positions.length ? "COT available" : "Unavailable"}</Badge></div>
     <p className="mb-3 text-[10px] text-muted-foreground">NET CONTRACTS · {date ? `REPORT WEEK ${date}` : "WEEKLY REPORT"}</p>
     {positions.length ? <div className="space-y-3">
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3 text-[10px] font-medium text-muted-foreground"><span>COMMERCIALS</span><span>SPECULATORS</span></div>
+      <div className="grid grid-cols-2 gap-2 text-center text-[10px] font-semibold tracking-wide text-muted-foreground"><span>COMMERCIALS</span><span>SPECULATORS</span></div>
       {positions.map((p) => {
         const comm = p.commercial?.net ?? 0;
         const spec = p.nonCommercial?.net ?? 0;
-        return <div key={p.asset} className="space-y-1">
+        return <div key={p.asset} className="space-y-2 rounded-md border border-border/70 p-2">
           <p className="text-xs font-semibold text-foreground">{ASSET_LABELS[p.asset] ?? p.asset}</p>
-          <div className="grid grid-cols-2 gap-3">
-            {[comm, spec].map((value, index) => <div key={index} className="min-w-0">
-              <div className="mb-1 flex justify-between gap-1 text-[10px]"><span className={value >= 0 ? "text-success" : "text-destructive"}>{value.toLocaleString()}</span><span className="text-muted-foreground">{netLabel(value)}</span></div>
-              <div className="relative h-2 overflow-hidden rounded-full bg-muted"><div className={cn("absolute top-0 h-full rounded-full", value >= 0 ? "left-1/2 bg-success" : "right-1/2 bg-destructive")} style={{ width: `${Math.abs(value) / max * 50}%` }} /></div>
-            </div>)}
+          <div className="grid grid-cols-2 gap-2">
+            <CotRing value={comm} max={max} />
+            <CotRing value={spec} max={max} />
           </div>
         </div>;
       })}
+      <p className="text-[10px] text-muted-foreground">Circle length shows relative net positioning across the displayed assets.</p>
     </div> : <p className="py-3 text-xs text-muted-foreground">CFTC positioning data is currently unavailable.</p>}
     <p className="mt-3 border-t border-border pt-2 text-[10px] text-muted-foreground">CFTC · Weekly COT report · Net contracts, not live order flow.</p>
   </section>;
