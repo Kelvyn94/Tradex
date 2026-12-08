@@ -122,7 +122,7 @@ function CotPanel({ data }: { data: COTPosition[] | null }) {
           <div className="grid grid-cols-2 gap-3">
             {[comm, spec].map((value, index) => <div key={index} className="min-w-0">
               <div className="mb-1 flex justify-between gap-1 text-[10px]"><span className={value >= 0 ? "text-success" : "text-destructive"}>{value.toLocaleString()}</span><span className="text-muted-foreground">{netLabel(value)}</span></div>
-              <div className="relative h-2 rounded-full bg-muted"><div className={cn("absolute top-0 h-full rounded-full", value >= 0 ? "left-1/2 bg-success" : "right-1/2 bg-destructive")} style={{ width: `${Math.abs(value) / max * 50}%` }} /><div className="absolute left-1/2 top-0 h-full w-px bg-foreground/40" /></div>
+              <div className="relative h-2 overflow-hidden rounded-full bg-muted"><div className={cn("absolute top-0 h-full rounded-full", value >= 0 ? "left-1/2 bg-success" : "right-1/2 bg-destructive")} style={{ width: `${Math.abs(value) / max * 50}%` }} /><div className="absolute left-1/2 top-0 h-full w-px bg-foreground/40" /></div>
             </div>)}
           </div>
         </div>;

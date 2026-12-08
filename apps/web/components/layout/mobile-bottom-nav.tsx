@@ -22,7 +22,7 @@ export function MobileBottomNav() {
           return <Link key={href} href={href} aria-current={active ? "page" : undefined}
             className={cn("relative flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               active ? "bg-amber-400/[0.10] text-amber-300 ring-1 ring-inset ring-amber-400/20" : "text-muted-foreground hover:bg-accent hover:text-foreground")}>
-            {active && <span className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-amber-400 shadow-[0_0_9px_rgba(214,173,90,.45)]" />}
+            {active && <span className="absolute inset-x-5 bottom-0 h-0.5 rounded-full bg-amber-400 shadow-[0_0_9px_rgba(214,173,90,.45)]" />}
             <Icon className="h-[19px] w-[19px]" strokeWidth={active ? 2.2 : 1.8} />
             <span>{label}</span>
           </Link>;
