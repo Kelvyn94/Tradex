@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/session";
 
-// Pages reachable without a session. Everything else behind the matcher
-// below is treated as protected.
 const AUTH_PAGES = [
   "/login",
   "/register",
@@ -12,11 +10,6 @@ const AUTH_PAGES = [
   "/verify-email",
 ];
 
-// Of those, only these make sense to redirect away from once a session
-// exists — there's no reason to show a login/register form to someone
-// already signed in. Reset/verify links, though, must keep working even
-// when opened by an already-authenticated browser (e.g. a link received
-// on another device, or clicked after the user logged back in elsewhere).
 const REDIRECT_IF_AUTHENTICATED_PAGES = ["/login", "/register"];
 
 export async function middleware(request: NextRequest) {
@@ -29,6 +22,7 @@ export async function middleware(request: NextRequest) {
     "/icon-512.png",
     "/icon.svg",
     "/tradex-logo.png",
+    "/tradex-logo.svg",
     "/tradex-mark.svg",
     "/tradex-app-icon.svg",
     "/tradex-app-icon-192.png",
@@ -68,5 +62,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/auth|manifest.webmanifest|sw.js|offline.html|icon-192.png|icon-512.png|icon.svg|tradex-logo.png|tradex-mark.svg|tradex-app-icon.svg|tradex-app-icon-192.png|tradex-app-icon-512.png).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/auth|manifest.webmanifest|sw.js|offline.html|icon-192.png|icon-512.png|icon.svg|tradex-logo.png|tradex-logo.svg|tradex-mark.svg|tradex-app-icon.svg|tradex-app-icon-192.png|tradex-app-icon-512.png).*)"],
 };

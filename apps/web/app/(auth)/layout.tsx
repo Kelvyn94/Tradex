@@ -1,11 +1,13 @@
+"use client";
+
 import Image from "next/image";
 import { BarChart3, Globe, Shield, TrendingUp } from "lucide-react";
 
 const FEATURES = [
-  { icon: TrendingUp, text: "Institutional Order Flow Tracking" },
-  { icon: BarChart3, text: "SMT Divergence Detection" },
-  { icon: Shield, text: "Account Security" },
-  { icon: Globe, text: "Multi-Asset Correlation" },
+  { icon: TrendingUp, text: "Market Structure & Momentum" },
+  { icon: BarChart3, text: "Performance & Risk Analytics" },
+  { icon: Shield, text: "Private Trading Journal" },
+  { icon: Globe, text: "Multi-Asset Market Context" },
 ];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -13,11 +15,11 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div className="flex min-h-dvh items-center justify-center overflow-x-hidden bg-[radial-gradient(circle_at_top,_hsl(222_40%_11%),_hsl(222_47%_5%))] p-3 sm:p-5 lg:p-8">
       <div className="grid w-full max-w-5xl items-center gap-5 sm:gap-8 lg:grid-cols-2">
         <div className="hidden flex-col justify-center p-8 lg:flex">
-          <div className="mb-6">
-            <div className="relative h-56 w-full max-w-sm">
+          <div className="mb-7">
+            <div className="relative h-28 w-full max-w-sm">
               <Image
-                src="/tradex-logo.png"
-                alt="TRADEX bull and candlestick market emblem"
+                src="/tradex-logo.svg"
+                alt="TRADEX Trading Intelligence"
                 fill
                 priority
                 sizes="(min-width: 1024px) 384px, 100vw"
@@ -26,13 +28,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </div>
           </div>
           <h2 className="text-3xl font-bold text-foreground">
-            Institutional-grade
+            Professional trading intelligence.
             <br />
-            trade execution intelligence.
+            Better-informed decisions.
           </h2>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
-            Smart money concepts, SMT divergence, and order-flow analysis in
-            one terminal built for ICT practitioners.
+            Understand market structure, evaluate risk, and review trading performance in one focused workspace.
           </p>
           <div className="mt-8 grid grid-cols-2 gap-3">
             {FEATURES.map((feature) => (
@@ -48,13 +49,13 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
         <div className="mx-auto w-full min-w-0 max-w-md rounded-xl border border-border bg-card p-4 shadow-2xl sm:p-6 md:p-8 lg:max-w-none">
           <div className="mb-4 flex justify-center lg:hidden">
-            <div className="relative h-28 w-28 sm:h-32 sm:w-32">
+            <div className="relative h-20 w-20 sm:h-24 sm:w-24">
               <Image
-                src="/tradex-logo.png"
-                alt="TRADEX bull and candlestick market emblem"
+                src="/tradex-mark.svg"
+                alt="TRADEX three-bar symbol"
                 fill
                 priority
-                sizes="(max-width: 640px) 112px, 128px"
+                sizes="96px"
                 className="object-contain"
               />
             </div>

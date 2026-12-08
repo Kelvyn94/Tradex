@@ -14,9 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#07111E",
     categories: ["finance", "productivity"],
     icons: [
-      { src: "/tradex-app-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
-      { src: "/tradex-app-icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/tradex-app-icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
+      { src: "/tradex-app-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }
     ]
   };
 }

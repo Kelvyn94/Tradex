@@ -11,12 +11,9 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "TRADEX" },
   icons: {
-    icon: [
-      { url: "/tradex-app-icon.svg", type: "image/svg+xml", sizes: "any" },
-      { url: "/tradex-app-icon-192.png", type: "image/png", sizes: "192x192" }
-    ],
+    icon: [{ url: "/tradex-app-icon.svg", type: "image/svg+xml", sizes: "any" }],
     shortcut: ["/tradex-app-icon.svg"],
-    apple: [{ url: "/tradex-app-icon-192.png", type: "image/png", sizes: "192x192" }]
+    apple: [{ url: "/tradex-app-icon.svg", type: "image/svg+xml" }]
   }
 };
 

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="180" viewBox="0 0 760 180" fill="none">
+  <g transform="translate(0 16)">
+    <path d="M18 36 54 60V120L18 96V36Z" fill="#19C6B1"/>
+    <path d="M64 8 100 32V140L64 116V8Z" fill="#19C6B1"/>
+    <path d="M110 36 146 60V120L110 96V36Z" fill="#19C6B1"/>
+  </g>
+  <text x="194" y="91" fill="#F4F8FC" font-family="Arial, Helvetica, sans-serif" font-size="66" font-weight="800" letter-spacing="5">TRADEX</text>
+  <path d="M196 111H660" stroke="#19C6B1" stroke-opacity=".65" stroke-width="2"/>
+  <text x="198" y="145" fill="#19C6B1" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" letter-spacing="7">TRADING INTELLIGENCE</text>
+</svg>
