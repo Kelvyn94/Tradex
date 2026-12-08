@@ -29,7 +29,7 @@ export function Header({ user }: HeaderProps) {
   }
 
   return (
-    <header className="sticky top-0 z-50 flex h-16 w-full items-center justify-between gap-2 border-b border-border/90 bg-background/95 px-3 backdrop-blur-xl sm:h-[68px] sm:px-5 lg:px-7">
+    <header className="sticky top-0 z-50 flex h-16 w-full items-center justify-between gap-2 tradex-chrome-header border-b border-border/90 px-3 backdrop-blur-xl sm:h-[68px] sm:px-5 lg:px-7">
       <div className="flex min-w-0 shrink items-center gap-2.5 sm:gap-3">
         <div className="relative h-10 w-10 shrink-0 sm:h-11 sm:w-11">
           <Image src="/tradex-mark.svg" alt="TRADEX trading intelligence emblem" fill priority sizes="44px" className="object-contain" />
@@ -37,7 +37,7 @@ export function Header({ user }: HeaderProps) {
         <div className="min-w-0">
           <div className="truncate font-mono text-[15px] font-bold leading-none tracking-[0.17em] text-foreground sm:text-[17px] sm:tracking-[0.2em]">TRADEX</div>
           <div className="mt-1.5 hidden items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground sm:flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary)/.65)]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(214,173,90,.55)]" />
             Trading intelligence
           </div>
         </div>
