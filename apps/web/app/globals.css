@@ -6,7 +6,7 @@
   :root {
     --background: 216 42% 6%;
     --foreground: 210 24% 94%;
-    --card: 216 34% 9%;
+    --card: 216 29% 12.2%;
     --card-foreground: 210 24% 94%;
     --primary: 173 76% 45%;
     --primary-foreground: 216 42% 6%;
@@ -30,29 +30,29 @@
 
   html.light {
     color-scheme: light;
-    --background: 218 38% 86%;
+    --background: 218 34% 83%;
     --foreground: 222 38% 13%;
-    --card: 216 38% 93%;
+    --card: 216 32% 91.5%;
     --card-foreground: 222 38% 13%;
     --primary: 199 82% 34%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 216 30% 82%;
+    --secondary: 216 28% 78%;
     --secondary-foreground: 222 32% 18%;
-    --muted: 216 27% 84%;
-    --muted-foreground: 218 20% 35%;
-    --accent: 204 35% 79%;
+    --muted: 216 24% 80%;
+    --muted-foreground: 218 20% 32%;
+    --accent: 204 32% 75%;
     --accent-foreground: 222 38% 13%;
     --destructive: 0 67% 48%;
     --destructive-foreground: 0 0% 100%;
     --success: 153 62% 34%;
     --warning: 36 82% 42%;
-    --border: 215 25% 73%;
-    --input: 215 25% 73%;
+    --border: 215 24% 68%;
+    --input: 215 24% 68%;
     --ring: 199 82% 34%;
   }
 
   * { @apply border-border; }
-  html { scroll-behavior: smooth; color-scheme: dark; overflow-x: clip; }
+  html { scroll-behavior: smooth; color-scheme: dark; overflow-x: clip; scrollbar-width: thin; scrollbar-color: rgba(118, 151, 184, .58) rgba(12, 28, 47, .42); }
   h1, h2, h3, h4 { text-wrap: balance; letter-spacing: -0.025em; line-height: 1.2; }
   p, li { text-wrap: pretty; line-height: 1.5; }
   button, input, textarea, select { font: inherit; }
@@ -73,7 +73,7 @@
   }
   img, svg, video, canvas { max-width: 100%; }
   html.light body {
-    background-image: radial-gradient(ellipse at 12% 0%, rgba(37, 99, 235, 0.18), transparent 40%), radial-gradient(ellipse at 88% 8%, rgba(14, 165, 233, 0.10), transparent 36%), linear-gradient(145deg, #d5e1f0 0%, #cbd9eb 52%, #c5d4e7 100%);
+    background-image: radial-gradient(ellipse at 12% 0%, rgba(37, 99, 235, 0.14), transparent 40%), radial-gradient(ellipse at 88% 8%, rgba(14, 165, 233, 0.08), transparent 36%), linear-gradient(145deg, #cbd9e9 0%, #c2d1e4 52%, #bacbe0 100%);
   }
   ::selection { color: #061312; background: rgba(45, 212, 191, 0.72); }
   :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
@@ -84,8 +84,8 @@
   .tradex-chrome-sidebar { background: linear-gradient(180deg, rgba(23,48,76,.94), rgba(17,39,64,.96)); border-right-color: rgba(214,173,90,.18); }
   .dashboard-panel {
     @apply min-w-0 rounded-2xl border border-border/90 bg-card;
-    background-image: linear-gradient(145deg, rgba(37, 99, 235, 0.075), transparent 58%);
-    box-shadow: 0 1px 0 rgba(255,255,255,.025), 0 12px 32px rgba(0,0,0,.14);
+    background-image: linear-gradient(145deg, rgba(93, 145, 196, 0.105), rgba(37, 99, 235, 0.035) 42%, transparent 72%);
+    box-shadow: inset 0 1px 0 rgba(210, 229, 247, .045), 0 12px 32px rgba(0,0,0,.13);
   }
   .section-eyebrow {
     @apply text-[10px] font-semibold uppercase tracking-[0.19em] text-muted-foreground;
@@ -95,9 +95,15 @@
 
 @layer utilities {
   .tabular-price { @apply font-mono tracking-tight tabular-nums; }
-  .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scrollbar-thin::-webkit-scrollbar { width: 8px; height: 8px; }
   .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
-  .scrollbar-thin::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 9999px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: linear-gradient(180deg, rgba(125, 157, 190, .62), rgba(75, 111, 148, .72)); border: 2px solid transparent; border-radius: 9999px; background-clip: padding-box; }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, rgba(220, 184, 112, .88), rgba(174, 132, 65, .9)); border: 2px solid transparent; background-clip: padding-box; }
+  * { scrollbar-width: thin; scrollbar-color: rgba(118, 151, 184, .58) transparent; }
+  *::-webkit-scrollbar { width: 8px; height: 8px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb { background: linear-gradient(180deg, rgba(125, 157, 190, .62), rgba(75, 111, 148, .72)); border: 2px solid transparent; border-radius: 9999px; background-clip: padding-box; }
+  *::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, rgba(220, 184, 112, .88), rgba(174, 132, 65, .9)); border: 2px solid transparent; background-clip: padding-box; }
   .text-gradient {
     @apply bg-clip-text text-transparent;
     background-image: linear-gradient(110deg, #65e6d5, #25b8c8);
@@ -117,12 +123,17 @@ html.light [class*="bg-[#080e19]"],
 html.light [class*="bg-[#101827]"],
 html.light [class*="bg-[#0b1220]"] { background-color: hsl(var(--card)) !important; }
 html.light [class*="border-white/"] { border-color: hsl(var(--border) / 0.9) !important; }
-html.light .tradex-chrome-header { background: linear-gradient(105deg, rgba(225,234,244,.98), rgba(215,228,241,.98)); border-bottom-color: rgba(160,119,40,.28); box-shadow: 0 1px 0 rgba(255,255,255,.65), 0 6px 20px rgba(25,35,48,.06); }
-html.light .tradex-chrome-sidebar { background: linear-gradient(180deg, rgba(222,233,245,.98), rgba(211,225,240,.98)); border-right-color: rgba(160,119,40,.24); }
+html.light .tradex-chrome-header { background: linear-gradient(105deg, rgba(215,226,239,.99), rgba(205,220,236,.99)); border-bottom-color: rgba(160,119,40,.28); box-shadow: 0 1px 0 rgba(255,255,255,.65), 0 6px 20px rgba(25,35,48,.06); }
+html.light .tradex-chrome-sidebar { background: linear-gradient(180deg, rgba(212,225,240,.99), rgba(201,217,235,.99)); border-right-color: rgba(160,119,40,.24); }
+html.light { scrollbar-color: rgba(89, 119, 151, .55) rgba(190, 207, 225, .35); }
+html.light * { scrollbar-color: rgba(89, 119, 151, .55) transparent; }
+html.light *::-webkit-scrollbar-thumb { background: linear-gradient(180deg, rgba(107, 139, 173, .62), rgba(75, 111, 148, .68)); border: 2px solid transparent; border-radius: 9999px; background-clip: padding-box; }
+html.light *::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, rgba(186, 145, 69, .85), rgba(151, 111, 46, .9)); border: 2px solid transparent; background-clip: padding-box; }
 html.light .dashboard-panel {
   background-color: hsl(var(--card));
-  background-image: linear-gradient(145deg, rgba(255,255,255,0.35), transparent 58%);
-  box-shadow: 0 1px 2px rgba(25, 35, 48, 0.045), 0 10px 28px rgba(25, 35, 48, 0.035);
+  background-image: linear-gradient(145deg, rgba(255,255,255,0.38), rgba(200,218,237,.20) 58%, transparent 78%);
+  border-color: hsl(var(--border) / .82);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.48), 0 1px 2px rgba(25, 35, 48, 0.055), 0 10px 28px rgba(25, 35, 48, 0.055);
 }
 html.light .text-gradient { background-image: linear-gradient(110deg, #087f75, #147c9a); }
 html.light .shadow-teal-950\/20 { --tw-shadow-color: rgb(15 118 110 / 0.08); }
